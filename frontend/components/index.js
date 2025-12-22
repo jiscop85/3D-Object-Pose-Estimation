@@ -295,3 +295,68 @@ const generateHumanKeypoints3D = () => {
                 <circle cx="0" cy="-80" r="12" fill="#00ff88" opacity="0.8"/>
               </g>
             ))}
+
+  {/* Object 6DoF visualization */}
+            {results.objects?.map((obj, idx) => (
+              <g key={`obj-${idx}`} transform="translate(70, 20)">
+                {/* 3D box representing object */}
+                <rect x="-25" y="-25" width="50" height="50" fill="none" stroke="#ff3366" strokeWidth="2"/>
+                <rect x="-20" y="-30" width="50" height="50" fill="none" stroke="#ff3366" strokeWidth="2" opacity="0.5"/>
+                <line x1="-25" y1="-25" x2="-20" y2="-30" stroke="#ff3366" strokeWidth="1"/>
+                <line x1="25" y1="-25" x2="30" y2="-30" stroke="#ff3366" strokeWidth="1"/>
+                <line x1="25" y1="25" x2="30" y2="20" stroke="#ff3366" strokeWidth="1"/>
+                <line x1="-25" y1="25" x2="-20" y2="20" stroke="#ff3366" strokeWidth="1"/>
+                
+                {/* Local axes */}
+                <line x1="0" y1="0" x2="40" y2="0" stroke="#ff0000" strokeWidth="2"/>
+                <line x1="0" y1="0" x2="0" y2="-40" stroke="#00ff00" strokeWidth="2"/>
+                <line x1="0" y1="0" x2="20" y2="20" stroke="#0088ff" strokeWidth="2"/>
+              </g>
+            ))}
+
+            <defs>
+              <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#ff0000"/>
+              </marker>
+              <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#00ff00"/>
+              </marker>
+              <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#0088ff"/>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+        
+        <div className="absolute top-4 right-4 bg-black bg-opacity-60 px-3 py-2 rounded-lg text-xs">
+          <div className="text-gray-400">Rotate view: Interactive 3D</div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white">
+      {/* Header */}
+      <div className="border-b border-gray-800 bg-black bg-opacity-50 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center">
+                <Camera className="w-6 h-6" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                  Unified 3D Pose Estimator
+                </h1>
+                <p className="text-xs text-gray-400">State-of-the-art MMPose + FoundationPose</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <div className="px-3 py-1 bg-green-500 bg-opacity-20 border border-green-500 rounded-full text-green-400">
+                {fps > 0 ? `${fps} FPS` : 'Ready'}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
