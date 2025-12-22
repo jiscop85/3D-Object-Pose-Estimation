@@ -157,3 +157,67 @@ const generateHumanKeypoints3D = () => {
             ctx.lineWidth = 2;
             ctx.stroke();
           });
+
+  // Draw bbox
+          ctx.strokeStyle = '#00ff88';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(human.bbox[0], human.bbox[1], 
+                         human.bbox[2] - human.bbox[0], 
+                         human.bbox[3] - human.bbox[1]);
+          
+          // Label
+          ctx.fillStyle = '#00ff88';
+          ctx.font = 'bold 14px Arial';
+          ctx.fillText(`Person ${human.confidence.toFixed(2)}`, 
+                       human.bbox[0], human.bbox[1] - 5);
+        });
+      }
+      
+      // Draw object poses
+      if (results.objects) {
+        results.objects.forEach(obj => {
+          const [x1, y1, x2, y2] = obj.bbox;
+          const cx = (x1 + x2) / 2;
+          const cy = (y1 + y2) / 2;
+          
+          // Draw bbox
+          ctx.strokeStyle = '#ff3366';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+          
+          // Draw 6DoF axes
+          const axisLength = 50;
+          
+          // X axis (red)
+          ctx.strokeStyle = '#ff0000';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + axisLength, cy);
+          ctx.stroke();
+          drawArrowhead(ctx, cx, cy, cx + axisLength, cy, '#ff0000');
+          
+          // Y axis (green)
+          ctx.strokeStyle = '#00ff00';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx, cy - axisLength);
+          ctx.stroke();
+          drawArrowhead(ctx, cx, cy, cx, cy - axisLength, '#00ff00');
+          
+          // Z axis (blue) - perspective
+          ctx.strokeStyle = '#0088ff';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + 25, cy + 25);
+          ctx.stroke();
+          drawArrowhead(ctx, cx, cy, cx + 25, cy + 25, '#0088ff');
+          
+          // Label
+          ctx.fillStyle = '#ff3366';
+          ctx.font = 'bold 14px Arial';
+          ctx.fillText(`${obj.label} ${obj.confidence.toFixed(2)}`, x1, y1 - 5);
+        });
+      }
+    };
+  }, [previewUrl]);
