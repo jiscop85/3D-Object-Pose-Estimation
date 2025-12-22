@@ -422,3 +422,113 @@ const generateHumanKeypoints3D = () => {
                 </div>
               </div>
             </div>
+
+   {/* Stats Panel */}
+            {results && (
+              <div className="bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-xl p-4 border border-gray-700">
+                <h3 className="font-semibold mb-3 text-sm">Detection Stats</h3>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-400">Humans:</span>
+                    <span className="font-semibold text-green-400">{results.humans?.length || 0}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-400">Objects:</span>
+                    <span className="font-semibold text-blue-400">{results.objects?.length || 0}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-400">Processing:</span>
+                    <span className="font-semibold">{results.processing_time?.toFixed(3)}s</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Info */}
+            <div className="bg-gradient-to-br from-cyan-900 to-blue-900 bg-opacity-30 rounded-xl p-4 border border-cyan-700">
+              <h3 className="font-semibold mb-2 text-sm">💡 Features</h3>
+              <ul className="space-y-1 text-xs text-gray-300">
+                <li>✓ MMPose for humans</li>
+                <li>✓ FoundationPose for objects</li>
+                <li>✓ Real-time 6DoF tracking</li>
+                <li>✓ 3D visualization</li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <div className="col-span-9 space-y-4">
+            {/* Tabs */}
+            <div className="flex gap-2 bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-xl p-2 border border-gray-700">
+              {[
+                { id: 'image', icon: Upload, label: 'Image' },
+                { id: 'video', icon: Video, label: 'Video' },
+                { id: 'webcam', icon: Camera, label: 'Webcam' }
+              ].map(tab => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg transition-all ${
+                    activeTab === tab.id
+                      ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg'
+                      : 'text-gray-400 hover:text-white hover:bg-gray-700'
+                  }`}
+                >
+                  <tab.icon className="w-4 h-4" />
+                  <span className="font-medium">{tab.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Image Tab */}
+            {activeTab === 'image' && (
+              <div className="space-y-4">
+                {!previewUrl ? (
+                  <div 
+                    onClick={() => fileInputRef.current?.click()}
+                    className="bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-xl p-12 border-2 border-dashed border-gray-600 hover:border-cyan-500 transition-colors cursor-pointer"
+                  >
+                    <div className="flex flex-col items-center gap-3 text-gray-400">
+                      <Upload className="w-12 h-12" />
+                      <div className="text-center">
+                        <p className="font-medium">Click to upload image</p>
+                        <p className="text-sm">PNG, JPG up to 10MB</p>
+                      </div>
+                    </div>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      {showOriginal && (
+                        <div className="bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-700">
+                          <div className="bg-gray-900 px-4 py-2 border-b border-gray-700">
+                            <h3 className="text-sm font-semibold">Original</h3>
+                          </div>
+                          <div className="p-4">
+                            <img src={previewUrl} alt="Original" className="w-full rounded-lg" />
+                          </div>
+                        </div>
+                      )}
+                      
+                      <div className={`bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-700 ${!showOriginal ? 'col-span-2' : ''}`}>
+                        <div className="bg-gray-900 px-4 py-2 border-b border-gray-700">
+                          <h3 className="text-sm font-semibold">2D Annotated</h3>
+                        </div>
+                        <div className="p-4">
+                          {results ? (
+                            <canvas ref={canvasRef} className="w-full rounded-lg" />
+                          ) : (
+                            <div className="flex items-center justify-center h-64 text-gray-500">
+                              Click "Estimate Pose" to process
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
