@@ -360,3 +360,65 @@ const generateHumanKeypoints3D = () => {
           </div>
         </div>
       </div>
+
+ <div className="max-w-7xl mx-auto px-6 py-6">
+        <div className="grid grid-cols-12 gap-6">
+          {/* Sidebar */}
+          <div className="col-span-3 space-y-4">
+            <div className="bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-xl p-4 border border-gray-700">
+              <div className="flex items-center gap-2 mb-4">
+                <Settings className="w-5 h-5 text-cyan-400" />
+                <h3 className="font-semibold">Settings</h3>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">Mode</label>
+                  <select 
+                    value={mode} 
+                    onChange={(e) => setMode(e.target.value)}
+                    className="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                  >
+                    <option value="unified">🔗 Unified (All)</option>
+                    <option value="humans">👤 Humans Only</option>
+                    <option value="objects">📦 Objects Only</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Confidence Threshold: {confidence.toFixed(2)}
+                  </label>
+                  <input 
+                    type="range" 
+                    min="0" 
+                    max="1" 
+                    step="0.05" 
+                    value={confidence}
+                    onChange={(e) => setConfidence(parseFloat(e.target.value))}
+                    className="w-full"
+                  />
+                </div>
+
+                <div className="pt-2 border-t border-gray-700">
+                  <label className="flex items-center gap-2 cursor-pointer mb-2">
+                    <input 
+                      type="checkbox" 
+                      checked={showOriginal}
+                      onChange={(e) => setShowOriginal(e.target.checked)}
+                      className="rounded"
+                    />
+                    <span className="text-sm">Show Original</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={show3DView}
+                      onChange={(e) => setShow3DView(e.target.checked)}
+                      className="rounded"
+                    />
+                    <span className="text-sm">Show 3D View</span>
+                  </label>
+                </div>
+              </div>
+            </div>
