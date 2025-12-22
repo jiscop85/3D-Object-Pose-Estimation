@@ -532,3 +532,73 @@ const generateHumanKeypoints3D = () => {
                         </div>
                       </div>
                     </div>
+
+ {show3DView && (
+                      <div className="bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-700">
+                        <div className="bg-gray-900 px-4 py-2 border-b border-gray-700 flex items-center justify-between">
+                          <h3 className="text-sm font-semibold">3D Interactive View</h3>
+                          <button className="text-xs text-gray-400 hover:text-white transition-colors">
+                            <Maximize2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <div className="p-4" style={{ height: '400px' }}>
+                          <Simple3DView results={results} />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex gap-3">
+                      <button
+                        onClick={processImage}
+                        disabled={isProcessing}
+                        className="flex-1 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 disabled:from-gray-600 disabled:to-gray-700 px-6 py-3 rounded-lg font-medium transition-all shadow-lg disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      >
+                        {isProcessing ? (
+                          <>
+                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            Processing...
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-5 h-5" />
+                            Estimate Pose
+                          </>
+                        )}
+                      </button>
+                      <button
+                        onClick={() => {
+                          setPreviewUrl(null);
+                          setUploadedFile(null);
+                          setResults(null);
+                        }}
+                        className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium transition-colors flex items-center gap-2"
+                      >
+                        <RotateCcw className="w-5 h-5" />
+                        Reset
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Video/Webcam Tabs */}
+            {(activeTab === 'video' || activeTab === 'webcam') && (
+              <div className="bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-xl p-12 border border-gray-700">
+                <div className="flex flex-col items-center gap-3 text-gray-400">
+                  <Video className="w-12 h-12" />
+                  <div className="text-center">
+                    <p className="font-medium">{activeTab === 'video' ? 'Video processing' : 'Webcam streaming'}</p>
+                    <p className="text-sm">Feature available in full implementation</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Unified3DPoseEstimator;
