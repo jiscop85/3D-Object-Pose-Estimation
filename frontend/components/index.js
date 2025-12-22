@@ -221,3 +221,77 @@ const generateHumanKeypoints3D = () => {
       }
     };
   }, [previewUrl]);
+
+ const drawArrowhead = (ctx, fromX, fromY, toX, toY, color) => {
+    const headlen = 10;
+    const angle = Math.atan2(toY - fromY, toX - fromX);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(toX, toY);
+    ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6),
+               toY - headlen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6),
+               toY - headlen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+  };
+
+  useEffect(() => {
+    if (results && canvasRef.current) {
+      drawVisualization(canvasRef.current, results);
+    }
+  }, [results, drawVisualization]);
+
+  const Simple3DView = ({ results }) => {
+    if (!results || (!results.humans?.length && !results.objects?.length)) {
+      return (
+        <div className="flex items-center justify-center h-full text-gray-500">
+          <p>No 3D data to display</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="relative w-full h-full bg-gradient-to-br from-gray-900 to-black rounded-lg overflow-hidden">
+        <div className="absolute inset-0 flex items-center justify-center">
+          <svg width="100%" height="100%" viewBox="-200 -200 400 400">
+            {/* Grid */}
+            <g opacity="0.2">
+              {[-150, -100, -50, 0, 50, 100, 150].map(y => (
+                <line key={`h${y}`} x1="-150" y1={y} x2="150" y2={y} stroke="#00ff88" strokeWidth="0.5"/>
+              ))}
+              {[-150, -100, -50, 0, 50, 100, 150].map(x => (
+                <line key={`v${x}`} x1={x} y1="-150" x2={x} y2="150" stroke="#00ff88" strokeWidth="0.5"/>
+              ))}
+            </g>
+
+            {/* Axes */}
+            <g>
+              <line x1="0" y1="0" x2="100" y2="0" stroke="#ff0000" strokeWidth="2" markerEnd="url(#arrowRed)"/>
+              <text x="110" y="5" fill="#ff0000" fontSize="14">X</text>
+              
+              <line x1="0" y1="0" x2="0" y2="-100" stroke="#00ff00" strokeWidth="2" markerEnd="url(#arrowGreen)"/>
+              <text x="5" y="-110" fill="#00ff00" fontSize="14">Y</text>
+              
+              <line x1="0" y1="0" x2="50" y2="50" stroke="#0088ff" strokeWidth="2" markerEnd="url(#arrowBlue)"/>
+              <text x="55" y="60" fill="#0088ff" fontSize="14">Z</text>
+            </g>
+
+            {/* Human skeleton in 3D */}
+            {results.humans?.map((human, idx) => (
+              <g key={`human-${idx}`} transform="translate(-50, 0)">
+                {/* Simplified 3D skeleton */}
+                <line x1="0" y1="-80" x2="0" y2="-40" stroke="#00ff88" strokeWidth="3"/>
+                <line x1="0" y1="-40" x2="-20" y2="0" stroke="#00ff88" strokeWidth="3"/>
+                <line x1="0" y1="-40" x2="20" y2="0" stroke="#00ff88" strokeWidth="3"/>
+                <line x1="-20" y1="0" x2="-25" y2="40" stroke="#00ff88" strokeWidth="3"/>
+                <line x1="20" y1="0" x2="25" y2="40" stroke="#00ff88" strokeWidth="3"/>
+                <line x1="0" y1="-20" x2="-15" y2="10" stroke="#00ff88" strokeWidth="3"/>
+                <line x1="0" y1="-20" x2="15" y2="10" stroke="#00ff88" strokeWidth="3"/>
+                <line x1="-15" y1="10" x2="-20" y2="50" stroke="#00ff88" strokeWidth="3"/>
+                <line x1="15" y1="10" x2="20" y2="50" stroke="#00ff88" strokeWidth="3"/>
+                <line x1="-20" y1="40" x2="-20" y2="80" stroke="#00ff88" strokeWidth="3"/>
+                <line x1="25" y1="40" x2="25" y2="80" stroke="#00ff88" strokeWidth="3"/>
+                <circle cx="0" cy="-80" r="12" fill="#00ff88" opacity="0.8"/>
+              </g>
+            ))}
