@@ -84,3 +84,76 @@ const Unified3DPoseEstimator = () => {
     ];
     return skeleton;
   };
+
+const generateHumanKeypoints3D = () => {
+    // Generate 3D coordinates for visualization
+    const keypoints3d = [];
+    for (let i = 0; i < 17; i++) {
+      keypoints3d.push([
+        Math.random() * 2 - 1,
+        Math.random() * 2 - 1,
+        Math.random() * 1.5
+      ]);
+    }
+    return keypoints3d;
+  };
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setUploadedFile(file);
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
+      setResults(null);
+    }
+  };
+
+  const processImage = async () => {
+    if (!uploadedFile) return;
+    await estimatePose(previewUrl);
+  };
+
+  const drawVisualization = useCallback((canvas, results) => {
+    if (!canvas || !results) return;
+    
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+    img.src = previewUrl;
+    
+    img.onload = () => {
+      canvas.width = img.width;
+      canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+      
+      // Draw human poses
+      if (results.humans) {
+        results.humans.forEach(human => {
+          // Draw skeleton
+          ctx.strokeStyle = '#00ff88';
+          ctx.lineWidth = 3;
+          
+          const connections = [
+            [0, 1], [0, 2], [1, 3], [2, 4], [0, 5], [0, 6],
+            [5, 7], [6, 8], [7, 9], [8, 10], [5, 11], [6, 12],
+            [11, 13], [12, 14], [13, 15], [14, 16], [11, 12]
+          ];
+          
+          connections.forEach(([i, j]) => {
+            const [x1, y1] = human.keypoints_2d[i];
+            const [x2, y2] = human.keypoints_2d[j];
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          });
+          
+          // Draw keypoints
+          human.keypoints_2d.forEach(([x, y]) => {
+            ctx.fillStyle = '#00ff88';
+            ctx.beginPath();
+            ctx.arc(x, y, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          });
