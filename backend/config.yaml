@@ -1,0 +1,31 @@
+server:
+  host: "0.0.0.0"
+  port: 8000
+
+cors:
+  origins:
+    - "http://localhost:5173"
+    - "http://localhost:3000"
+    - "*"
+
+models:
+  human_pose:
+    model_name: "human_pose_model"
+    checkpoint: "models/human_pose.pth"
+    device: "cuda"
+  
+  object_pose:
+    model_name: "object_pose_model"
+    checkpoint: "models/object_pose.pth"
+    device: "cuda"
+
+inference:
+  confidence_threshold: 0.5
+  nms_threshold: 0.4
+  max_batch_size: 1
+
+visualization:
+  draw_skeleton: true
+  draw_bounding_boxes: true
+  skeleton_color: [0, 255, 0]
+  keypoint_color: [0, 0, 255]
