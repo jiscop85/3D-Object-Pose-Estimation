@@ -1,28 +1,26 @@
 server:
-  host: "0.0.0.0"
+  host: "127.0.0.1"   # use POSE_HOST=0.0.0.0 inside Docker
   port: 8000
 
 cors:
   origins:
     - "http://localhost:5173"
     - "http://localhost:3000"
-    - "*"
 
 models:
   human_pose:
-    model_name: "human_pose_model"
-    checkpoint: "models/human_pose.pth"
-    device: "cuda"
-  
+    backend: auto        # auto | mmpose | mock  (auto falls back to a demo skeleton)
+    device: cpu          # cpu | cuda:0
   object_pose:
-    model_name: "object_pose_model"
-    checkpoint: "models/object_pose.pth"
-    device: "cuda"
+    backend: aruco
+    dictionary: DICT_4X4_50
+    marker_length_m: 0.05          # physical side length of the printed marker
+    camera: {}                     # optional: fx, fy, cx, cy, dist_coeffs (defaults: f = max(w, h))
 
 inference:
   confidence_threshold: 0.5
-  nms_threshold: 0.4
-  max_batch_size: 1
+  max_image_side: 1280
+  max_upload_mb: 10
 
 visualization:
   draw_skeleton: true

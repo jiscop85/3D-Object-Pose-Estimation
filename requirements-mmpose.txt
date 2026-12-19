@@ -1,0 +1,10 @@
+# Optional: real human-pose inference (heavy; GPU recommended).
+# Install PyTorch for your platform first: https://pytorch.org/get-started/locally/
+-r requirements.txt
+torch>=2.1
+torchvision>=0.16
+openmim
+mmengine
+mmcv>=2.0.1
+mmdet>=3.1
+mmpose>=1.3

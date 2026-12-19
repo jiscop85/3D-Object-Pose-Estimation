@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import './Unified3DPoseEstimator.css';
 
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 function Unified3DPoseEstimator() {
   const [image, setImage] = useState(null);
@@ -41,7 +41,8 @@ function Unified3DPoseEstimator() {
       });
 
       if (!response.ok) {
-        throw new Error(`API error: ${response.statusText}`);
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.detail || `API error: ${response.status} ${response.statusText}`);
       }
 
       const data = await response.json();
@@ -155,6 +156,10 @@ function Unified3DPoseEstimator() {
                       <div className="detail-box">
                         <p><strong>Detections:</strong> {results.human_pose.num_detections}</p>
                         <p><strong>Keypoints:</strong> {results.human_pose.keypoints?.length || 0}</p>
+                        <p><strong>Backend:</strong> {results.human_pose.backend}</p>
+                        {results.human_pose.warning && (
+                          <p className="error-message">{results.human_pose.warning}</p>
+                        )}
                         {results.human_pose.bounding_box && (
                           <details>
                             <summary>Bounding Box</summary>
@@ -170,6 +175,9 @@ function Unified3DPoseEstimator() {
                       <div className="detail-box">
                         <p><strong>Detections:</strong> {results.object_pose.num_detections}</p>
                         <p><strong>Corners:</strong> {results.object_pose.corners_3d?.length || 0}</p>
+                        {results.object_pose.num_detections === 0 && (
+                          <p>No ArUco marker found in the image.</p>
+                        )}
                         {results.object_pose.rotation_matrix && (
                           <details>
                             <summary>Rotation Matrix</summary>

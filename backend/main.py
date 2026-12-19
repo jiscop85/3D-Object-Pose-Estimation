@@ -1,74 +1,88 @@
-"""
-FastAPI backend for Unified 3D Pose Estimator
-"""
+"""FastAPI backend for the Unified 3D Pose Estimator."""
+import logging
 import os
-import yaml
-from fastapi import FastAPI, UploadFile, File
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from pathlib import Path
+
 import uvicorn
+import yaml
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 
 from src.unified_inference import UnifiedPoseEstimator
 
-# Load configuration
-config_path = os.path.join(os.path.dirname(__file__), 'config.yaml')
-with open(config_path, 'r') as f:
-    config = yaml.safe_load(f)
+log = logging.getLogger("pose-api")
 
-app = FastAPI(title="Unified 3D Pose Estimator API")
 
-# CORS configuration for frontend
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=config.get('cors', {}).get('origins', ['*']),
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+def load_config(path=None) -> dict:
+    path = Path(path or os.environ.get("POSE_CONFIG") or Path(__file__).with_name("config.yaml"))
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f) or {}
 
-# Initialize estimator
-estimator = UnifiedPoseEstimator(config)
 
-@app.get("/")
-async def root():
-    return {"message": "Unified 3D Pose Estimator API"}
+def create_app(config: dict = None) -> FastAPI:
+    config = load_config() if config is None else config
+    estimator = UnifiedPoseEstimator(config)
+    max_bytes = int((config.get("inference") or {}).get("max_upload_mb", 10)) * 1024 * 1024
 
-@app.post("/estimate/human")
-async def estimate_human_pose(file: UploadFile = File(...)):
-    """Estimate human 3D pose from image"""
-    try:
-        contents = await file.read()
-        result = estimator.estimate_human_pose(contents)
-        return JSONResponse(content=result)
-    except Exception as e:
-        return JSONResponse(content={"error": str(e)}, status_code=500)
+    app = FastAPI(title="Unified 3D Pose Estimator API", version="1.0.0")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=(config.get("cors") or {}).get("origins", []),
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
+    )
 
-@app.post("/estimate/object")
-async def estimate_object_pose(file: UploadFile = File(...)):
-    """Estimate object 3D pose from image"""
-    try:
-        contents = await file.read()
-        result = estimator.estimate_object_pose(contents)
-        return JSONResponse(content=result)
-    except Exception as e:
-        return JSONResponse(content={"error": str(e)}, status_code=500)
+    def read_upload(file: UploadFile) -> bytes:
+        if file.content_type and not file.content_type.startswith("image/"):
+            raise HTTPException(status_code=415, detail="Upload an image file")
+        data = file.file.read(max_bytes + 1)
+        if len(data) > max_bytes:
+            raise HTTPException(status_code=413, detail=f"Image larger than {max_bytes // 2**20} MB")
+        return data
 
-@app.post("/estimate/unified")
-async def estimate_unified_pose(file: UploadFile = File(...)):
-    """Unified estimation for both human and object poses"""
-    try:
-        contents = await file.read()
-        result = estimator.estimate_unified(contents)
-        return JSONResponse(content=result)
-    except Exception as e:
-        return JSONResponse(content={"error": str(e)}, status_code=500)
+    def run(fn, file: UploadFile):
+        data = read_upload(file)
+        try:
+            return fn(data)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+        except Exception:
+            log.exception("inference failed")
+            raise HTTPException(status_code=500, detail="Inference failed; see server log")
 
-@app.get("/config")
-async def get_config():
-    """Return configuration"""
-    return config
+    @app.get("/")
+    def root():
+        return {"message": "Unified 3D Pose Estimator API", "docs": "/docs"}
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    @app.post("/estimate/human")
+    def estimate_human(file: UploadFile = File(...)):
+        """Human keypoints (COCO-17) from an image."""
+        return run(estimator.estimate_human_pose, file)
+
+    @app.post("/estimate/object")
+    def estimate_object(file: UploadFile = File(...)):
+        """6-DoF object pose (ArUco markers) from an image."""
+        return run(estimator.estimate_object_pose, file)
+
+    @app.post("/estimate/unified")
+    def estimate_unified(file: UploadFile = File(...)):
+        """Human and object pose from one image."""
+        return run(estimator.estimate_unified, file)
+
+    @app.get("/config")
+    def get_config():
+        return config
+
+    return app
+
+
+app = create_app()
 
 if __name__ == "__main__":
-    host = config.get('server', {}).get('host', '0.0.0.0')
-    port = config.get('server', {}).get('port', 8000)
-    uvicorn.run(app, host=host, port=port)
+    server = load_config().get("server") or {}
+    uvicorn.run(app, host=os.environ.get("POSE_HOST", server.get("host", "127.0.0.1")),
+                port=int(os.environ.get("POSE_PORT", server.get("port", 8000))))
