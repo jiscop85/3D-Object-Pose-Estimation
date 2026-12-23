@@ -1,0 +1,19 @@
+# Work queue
+
+One project at a time. The next one starts when the previous one is finished, tested and documented.
+Each step is one meaningful change with its test. No commits for the sake of a count.
+
+## 1. Benchmark for detection, segmentation and 6D pose (branch `feat/pose-benchmark`)
+- [x] C++ core, metrics checked against bop_toolkit and pycocotools, seeded data, network, classical baseline, dashboard, CI
+- [ ] Improve the bracket: several start poses for ICP around the network's result, chosen by rendered depth; compare on `val`, then once on `test`
+- [ ] BOP-format reader and writer (`scene_gt.json`, `scene_camera.json`, results CSV), tested against `bop_toolkit`
+- [ ] ONNX export of the network with equal outputs, and its latency as a second hardware/runtime target in the dashboard
+- [ ] Depth degradation conditions (missing patches, stronger noise)
+- [ ] Data versioning: a changelog of split versions, checked together with the checksums
+
+## 2. ROS 2 pick-and-place in simulation (starts after 1; new repository only if the owner creates it)
+- [ ] C++ behaviour tree or state machine core without ROS dependency, with unit tests
+- [ ] ROS 2 Jazzy node around it, built and tested in CI with the official container
+- [ ] Perception node that wraps a method from the benchmark
+- [ ] Simulated arm: motion plan around an obstacle, grasp from the estimated pose, recovery after a failed grasp
+- [ ] Integration test that reruns the task after any component changes and records the cause of each failure
