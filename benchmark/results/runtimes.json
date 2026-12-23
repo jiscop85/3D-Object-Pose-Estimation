@@ -1,0 +1,9 @@
+{
+ "largest_difference": 5.7220458984375e-06,
+ "ms": {
+  "torch, 1 thread": 16.9,
+  "onnx, 1 thread": 15.1,
+  "torch, 2 threads": 11.8,
+  "onnx, 2 threads": 8.7
+ }
+}

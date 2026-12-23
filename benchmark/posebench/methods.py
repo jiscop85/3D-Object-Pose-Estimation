@@ -6,7 +6,6 @@ To add one, write a class with ``__call__(rgb, depth)`` and register it:
     class MyMethod: ...
 """
 from dataclasses import dataclass
-from pathlib import Path
 
 import cv2
 import numpy as np
@@ -15,7 +14,6 @@ from .dataset import CAMERA, box_of, random_rotation
 from .geometry import depth_agreement, icp, pnp, ransac_rigid
 from .objects import objects
 
-NETWORK = Path(__file__).resolve().parents[1] / "results" / "coordinate_net.npz"
 METHODS = {}
 MIN_PIXELS = 20
 
@@ -45,20 +43,15 @@ def largest_part(mask):
 
 class Network:
     """Shared by the learned methods: segmentation, detection and object coordinates from one forward pass."""
+    runtime = "torch"                        # or "onnx"
 
-    def __init__(self, path=NETWORK):
-        import torch
-
-        from .model import to_input
-        from .train import restore
-        self.torch, self.to_input = torch, to_input
-        self.net, self.info = restore(path)
+    def __init__(self):
+        from .runtime import RUNTIMES
+        self.net = RUNTIMES[self.runtime]()
 
     def segments(self, rgb):
-        with self.torch.inference_mode():
-            scores, coordinates = self.net(self.to_input(rgb[None]))
-            p = scores.softmax(1)[0].numpy()
-        coordinates, labels = coordinates[0].permute(1, 2, 0).numpy(), p.argmax(0)
+        p, coordinates = self.net(rgb)
+        labels = p.argmax(0)
         for k, mesh in enumerate(objects(), 1):
             mask = largest_part(labels == k)
             if mask.sum() >= MIN_PIXELS:
@@ -105,6 +98,49 @@ class CoordinatesDepthICP(CoordinatesDepth):
     refine = True
 
 
+@register("coordinates-depth-search", inputs="RGB-D")
+class CoordinatesDepthSearch(Network):
+    """Checks its own result. The pose from the network is rendered and compared with the depth image; if they do not
+    agree well enough, ICP is repeated from other rotations and the pose that explains the depth best is kept."""
+    accept, starts = .75, 40
+
+    def __init__(self):
+        super().__init__()
+        rng = np.random.default_rng(0)
+        self.rotations = [random_rotation(rng) for _ in range(self.starts)]
+
+    def __call__(self, rgb, depth):
+        out, cloud = [], CAMERA.backproject(depth)
+        for e, mesh, points in self.segments(rgb):
+            read = depth[e.mask] > 0
+            observed = cloud[e.mask][read]
+            poses, first = [], ransac_rigid(points[read], observed, np.random.default_rng(0))
+            if first:
+                poses.append(refine(mesh, observed, *first[:2]))
+            scores = [depth_agreement(mesh, CAMERA, depth, e.mask, *p) for p in poses]
+            if read.sum() >= MIN_PIXELS and max(scores, default=0) < self.accept:
+                near = np.linalg.norm(observed - np.median(observed, 0), axis=1) < mesh.diameter
+                more = search(mesh, observed[near], depth, e.mask, self.rotations)
+                poses.append(more[1:])
+                scores.append(more[0])
+            if poses:
+                e.rotation, e.translation = poses[int(np.argmax(scores))]
+            out.append(e)
+        return out
+
+
+def search(mesh, observed, depth, mask, rotations, finalists=3):
+    """ICP from many start rotations on few points, then again for the best ones. Returns agreement, rotation,
+    translation."""
+    points = observed[::max(1, len(observed) // 120)]
+    centre = np.median(points, 0)
+    centre = centre * (1 + .2 * mesh.diameter / np.linalg.norm(centre))                    # the surface is in front
+    tried = [icp(mesh, points, r, centre, iterations=12) for r in rotations]
+    tried.sort(key=lambda p: -depth_agreement(mesh, CAMERA, depth, mask, *p))
+    finished = [icp(mesh, points, *p) for p in tried[:finalists]]
+    return max(((depth_agreement(mesh, CAMERA, depth, mask, *p), *p) for p in finished), key=lambda z: z[0])
+
+
 def refine(mesh, observed, r, t, limit=400):
     """ICP on the points that can belong to the object at all."""
     near = np.linalg.norm(observed - np.median(observed, 0), axis=1) < mesh.diameter
@@ -133,17 +169,6 @@ class ColourICP:
             read = mask & (depth > 0)
             if read.sum() < MIN_PIXELS:
                 continue
-            observed = cloud[read]
-            points = observed[::max(1, len(observed) // 120)]
-            centre = np.median(points, 0)
-            centre = centre * (1 + .2 * mesh.diameter / np.linalg.norm(centre))        # the surface is in front
-            tried = []
-            for r0 in self.rotations:
-                r, t = icp(mesh, points, r0, centre, iterations=12)
-                tried.append((depth_agreement(mesh, CAMERA, depth, mask, r, t), r, t))
-            tried.sort(key=lambda z: -z[0])
-            finished = [icp(mesh, points, r, t) for _, r, t in tried[:3]]
-            score, r, t = max(((depth_agreement(mesh, CAMERA, depth, mask, *p), *p) for p in finished),
-                              key=lambda z: z[0])
+            score, r, t = search(mesh, cloud[read], depth, mask, self.rotations)
             out.append(Estimate(k, score, mask, box_of(mask), r, t))
         return out
