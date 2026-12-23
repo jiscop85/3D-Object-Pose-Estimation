@@ -14,7 +14,7 @@ from .objects import Camera, box, objects
 
 SPLITS = {"train": (12000, 1), "val": (100, 2), "test": (300, 3)}
 MIN_VISIBLE = 0.1                        # instances seen less than this are not evaluated, as in the BOP challenge
-CONDITIONS = ("clean", "noise", "blur", "dark")
+CONDITIONS = ("clean", "noise", "blur", "dark", "depth-noise", "depth-holes")
 CAMERA = Camera()
 
 
@@ -131,9 +131,20 @@ def degrade(rgb, condition, seed=0):
         x = cv2.GaussianBlur(x, (0, 0), 1.5)
     elif condition == "dark":
         x = x * .4 + np.random.default_rng(seed).normal(0, 4, x.shape)
-    elif condition != "clean":
+    elif condition not in CONDITIONS:
         raise ValueError(condition)
     return np.clip(x + .5, 0, 255).astype(np.uint8)
+
+
+def degrade_depth(depth, condition, seed=0):
+    """Depth sensor problems: five times the normal noise, or patches without any reading, as on shiny metal."""
+    rng = np.random.default_rng([seed, 1])
+    if condition == "depth-noise":
+        return np.where(depth > 0, depth + rng.normal(0, .006, depth.shape), 0).astype(np.float32)
+    if condition == "depth-holes":
+        coarse = rng.random((depth.shape[0] // 8, depth.shape[1] // 8)) < .4
+        return np.where(np.repeat(np.repeat(coarse, 8, 0), 8, 1), 0, depth).astype(np.float32)
+    return depth
 
 
 def checksum(split, count=None):

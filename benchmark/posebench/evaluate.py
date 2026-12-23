@@ -14,8 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .dataset import CAMERA, CONDITIONS, SPLITS, checksum, degrade, load
-from .methods import METHODS
+from .dataset import CAMERA, CONDITIONS, SPLITS, checksum, degrade, degrade_depth, load
+from .methods import METHODS, Network
 from .metrics import MISSED, average_precision, mask_iou, pose_errors, recalls
 from .objects import objects
 
@@ -31,9 +31,9 @@ def evaluate(method, condition, count, split="test", scenes=load):
     rows, inter_union, seconds = [], {k: [0, 0] for k in detections}, []
     for i in range(count):
         s = scenes(split, i)
-        rgb = degrade(s.rgb, condition, seed=i)
+        rgb, depth = degrade(s.rgb, condition, seed=i), degrade_depth(s.depth, condition, seed=i)
         start = time.perf_counter()
-        estimates = {e.object_id: e for e in method(rgb, s.depth)}
+        estimates = {e.object_id: e for e in method(rgb, depth)}
         seconds.append(time.perf_counter() - start)
         for k, e in estimates.items():
             detections[k].append((i, e.score, e.box))
@@ -85,8 +85,8 @@ def rounded(x):
 
 def run(count, names, conditions):
     scenes = lru_cache(maxsize=None)(load)
-    out = {"split": "test", "scenes": count, "processor": processor(), "python": platform.python_version(),
-           "methods": {}}
+    out = {"label": f"{processor()}, {Network.runtime}", "split": "test", "scenes": count, "processor": processor(),
+           "python": platform.python_version(), "methods": {}}
     for name in names:
         method = METHODS[name]()
         method(scenes("test", 0).rgb, scenes("test", 0).depth)             # warm up, not timed
@@ -120,8 +120,10 @@ def main():
     ap.add_argument("--scenes", type=int, default=SPLITS["test"][0])
     ap.add_argument("--methods", nargs="+", default=list(METHODS), choices=list(METHODS))
     ap.add_argument("--conditions", nargs="+", default=list(CONDITIONS), choices=CONDITIONS)
+    ap.add_argument("--runtime", choices=["torch", "onnx"], default="torch", help="what executes the network")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
+    Network.runtime = a.runtime
 
     def write(name, data):
         (a.out or RESULTS / name).write_text(json.dumps(data, indent=1) + "\n")
