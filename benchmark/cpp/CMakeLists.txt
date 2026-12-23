@@ -8,6 +8,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 add_library(posebench_core SHARED core.cpp)
-target_compile_options(posebench_core PRIVATE -Wall -Wextra -Wpedantic -Werror)
+target_compile_options(posebench_core PRIVATE -Wall -Wextra -Wpedantic -Werror
+  -ffp-contract=off)  # same rounding on every processor
 set_target_properties(posebench_core PROPERTIES PREFIX "lib" SUFFIX ".so"
   LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/build)

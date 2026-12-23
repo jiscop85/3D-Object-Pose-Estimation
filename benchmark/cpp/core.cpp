@@ -12,8 +12,13 @@ struct Projected {
   double x, y, inv_z;
 };
 
+// Which side of the line a-b the point is on. The end points are always taken in the same order, so that two triangles
+// sharing an edge get exactly opposite values and a pixel on the edge cannot be missed by both through rounding.
 double edge(const Projected& a, const Projected& b, double x, double y) {
-  return (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x);
+  const bool swap = b.x < a.x || (b.x == a.x && b.y < a.y);
+  const Projected &p = swap ? b : a, &q = swap ? a : b;
+  const double e = (q.x - p.x) * (y - p.y) - (q.y - p.y) * (x - p.x);
+  return swap ? -e : e;
 }
 }  // namespace
 

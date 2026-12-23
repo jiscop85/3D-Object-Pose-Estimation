@@ -95,6 +95,17 @@ def test_rasteriser_gives_the_exact_depth_of_a_tilted_plane():
     assert np.abs(z - exact).max() < 1e-6
 
 
+def test_no_holes_along_shared_edges():
+    """The diagonal of these squares runs exactly through pixel centres; rounding must not lose any of them."""
+    rng = np.random.default_rng(0)
+    for _ in range(200):
+        z, s = rng.uniform(.3, 2, 2)
+        corners = np.array([[-s, -s, z], [s, -s, z], [s, s, z], [-s, s, z]])
+        depth = ZBuffer(CAMERA).draw(corners, np.array([[0, 1, 2], [0, 2, 3]]), np.eye(3), np.zeros(3)).depth
+        half = int(200 * s / z) - 1
+        assert np.isfinite(depth[max(60 - half, 0):60 + half, max(80 - half, 0):80 + half]).all()
+
+
 def test_closer_object_hides_the_other_in_either_order():
     for order in ((1, 2), (2, 1)):
         z = ZBuffer(CAMERA)
