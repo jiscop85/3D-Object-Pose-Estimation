@@ -1,0 +1,232 @@
+{
+ "split": "test",
+ "scenes": 60,
+ "processor": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "python": "3.13.18",
+ "methods": {
+  "coordinates-pnp": {
+   "inputs": "RGB",
+   "conditions": {
+    "clean": {
+     "instances": 172,
+     "ap": 0.8552,
+     "ap50": 0.9108,
+     "miou": 0.9128,
+     "ar": 0.3408,
+     "ar_vsd": 0.2882,
+     "ar_mssd": 0.3116,
+     "ar_mspd": 0.4227,
+     "add_10": 0.3895,
+     "latency_ms": {
+      "median": 26.6079,
+      "p95": 37.5207
+     },
+     "ar_interval": [
+      0.2974,
+      0.3847
+     ],
+     "by_object": {
+      "bracket": {
+       "ar": 0.02,
+       "instances": 43
+      },
+      "pin": {
+       "ar": 0.5391,
+       "instances": 47
+      },
+      "block": {
+       "ar": 0.3337,
+       "instances": 40
+      },
+      "flange": {
+       "ar": 0.4541,
+       "instances": 42
+      }
+     },
+     "by_visibility": {
+      "10%-50%": {
+       "ar": 0.0,
+       "instances": 10
+      },
+      "50%-90%": {
+       "ar": 0.1617,
+       "instances": 16
+      },
+      "90%-100%": {
+       "ar": 0.3838,
+       "instances": 146
+      }
+     }
+    }
+   }
+  },
+  "coordinates-depth": {
+   "inputs": "RGB-D",
+   "conditions": {
+    "clean": {
+     "instances": 172,
+     "ap": 0.8552,
+     "ap50": 0.9108,
+     "miou": 0.9128,
+     "ar": 0.5637,
+     "ar_vsd": 0.5289,
+     "ar_mssd": 0.6087,
+     "ar_mspd": 0.5535,
+     "add_10": 0.6512,
+     "latency_ms": {
+      "median": 45.643,
+      "p95": 67.0946
+     },
+     "ar_interval": [
+      0.5142,
+      0.6103
+     ],
+     "by_object": {
+      "bracket": {
+       "ar": 0.2129,
+       "instances": 43
+      },
+      "pin": {
+       "ar": 0.7179,
+       "instances": 47
+      },
+      "block": {
+       "ar": 0.5692,
+       "instances": 40
+      },
+      "flange": {
+       "ar": 0.7451,
+       "instances": 42
+      }
+     },
+     "by_visibility": {
+      "10%-50%": {
+       "ar": 0.0103,
+       "instances": 10
+      },
+      "50%-90%": {
+       "ar": 0.3431,
+       "instances": 16
+      },
+      "90%-100%": {
+       "ar": 0.6258,
+       "instances": 146
+      }
+     }
+    }
+   }
+  },
+  "coordinates-depth-icp": {
+   "inputs": "RGB-D",
+   "conditions": {
+    "clean": {
+     "instances": 172,
+     "ap": 0.8552,
+     "ap50": 0.9108,
+     "miou": 0.9128,
+     "ar": 0.6734,
+     "ar_vsd": 0.6713,
+     "ar_mssd": 0.693,
+     "ar_mspd": 0.6558,
+     "add_10": 0.7093,
+     "latency_ms": {
+      "median": 132.3538,
+      "p95": 224.0126
+     },
+     "ar_interval": [
+      0.6223,
+      0.724
+     ],
+     "by_object": {
+      "bracket": {
+       "ar": 0.345,
+       "instances": 43
+      },
+      "pin": {
+       "ar": 0.7952,
+       "instances": 47
+      },
+      "block": {
+       "ar": 0.6953,
+       "instances": 40
+      },
+      "flange": {
+       "ar": 0.8525,
+       "instances": 42
+      }
+     },
+     "by_visibility": {
+      "10%-50%": {
+       "ar": 0.007,
+       "instances": 10
+      },
+      "50%-90%": {
+       "ar": 0.4373,
+       "instances": 16
+      },
+      "90%-100%": {
+       "ar": 0.7449,
+       "instances": 146
+      }
+     }
+    }
+   }
+  },
+  "colour-icp": {
+   "inputs": "RGB-D",
+   "conditions": {
+    "clean": {
+     "instances": 172,
+     "ap": 0.6118,
+     "ap50": 0.8841,
+     "miou": 0.8369,
+     "ar": 0.633,
+     "ar_vsd": 0.61,
+     "ar_mssd": 0.6785,
+     "ar_mspd": 0.6105,
+     "add_10": 0.7965,
+     "latency_ms": {
+      "median": 792.7185,
+      "p95": 1231.6405
+     },
+     "ar_interval": [
+      0.5815,
+      0.6815
+     ],
+     "by_object": {
+      "bracket": {
+       "ar": 0.343,
+       "instances": 43
+      },
+      "pin": {
+       "ar": 0.8318,
+       "instances": 47
+      },
+      "block": {
+       "ar": 0.6342,
+       "instances": 40
+      },
+      "flange": {
+       "ar": 0.7062,
+       "instances": 42
+      }
+     },
+     "by_visibility": {
+      "10%-50%": {
+       "ar": 0.3277,
+       "instances": 10
+      },
+      "50%-90%": {
+       "ar": 0.5281,
+       "instances": 16
+      },
+      "90%-100%": {
+       "ar": 0.6654,
+       "instances": 146
+      }
+     }
+    }
+   }
+  }
+ }
+}

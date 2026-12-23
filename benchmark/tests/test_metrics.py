@@ -60,7 +60,7 @@ def test_average_precision_by_hand():
     assert m.average_precision([(0, .9, box), (0, .8, (70, 70, 9, 9))], truths)[0] == pytest.approx(51 / 101)
     assert m.average_precision([], truths).mean() == 0
     assert np.isnan(m.average_precision([], [])).all()
-    assert m.average_precision([(0, .9, box), (0, .8, box)], [(0, box)])[0] == 1         # double detection, after the hit
+    assert m.average_precision([(0, .9, box), (0, .8, box)], [(0, box)])[0] == 1       # double detection
 
 
 def test_average_precision_agrees_with_pycocotools():
