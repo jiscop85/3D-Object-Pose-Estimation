@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>posebench results</title>
+<style>
+:root{--bg:#fff;--ink:#1f2328;--soft:#59636e;--line:#d8dee4;--track:#eef1f4}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#e6edf3;--soft:#9198a1;--line:#30363d;--track:#1c232c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:32px 20px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:36px 0 10px}p{color:var(--soft);margin:4px 0 20px}
+.controls{display:flex;flex-wrap:wrap;gap:16px}label{color:var(--soft)}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;margin-left:6px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--soft);font-weight:500}
+.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.bar{display:grid;grid-template-columns:190px 1fr 56px;gap:12px;align-items:center;margin:5px 0;font-variant-numeric:tabular-nums}
+.track{background:var(--track);border-radius:4px;height:14px}.fill{height:14px;border-radius:0 4px 4px 0}
+.group{margin:16px 0 4px;color:var(--soft)}
+@media(max-width:600px){.bar{grid-template-columns:120px 1fr 48px;font-size:13px}}
+</style>
+<main>
+<h1>Pose benchmark</h1><p id="about"></p>
+<div class="controls">
+<label>Machine<select id="machine"></select></label>
+<label>Condition<select id="condition"></select></label>
+<label>Break down by<select id="split"><option value="by_object">object</option><option value="by_visibility">visible part</option></select></label>
+</div>
+<h2>Scores</h2><div class="scroll"><table id="scores"></table></div>
+<h2>Pose average recall</h2><div id="bars"></div>
+</main>
+<script>
+const RUNS = [{"split":"test","scenes":300,"processor":"Intel(R) Xeon(R) Processor @ 2.10GHz","python":"3.13.18","methods":{"coordinates-pnp":{"inputs":"RGB","conditions":{"clean":{"instances":891,"ap":0.8564,"ap50":0.9278,"miou":0.9174,"ar":0.3249,"ar_vsd":0.2716,"ar_mssd":0.2966,"ar_mspd":0.4065,"add_10":0.3569,"latency_ms":{"median":34.8171,"p95":49.2975},"ar_interval":[0.3066,0.3429],"by_object":{"bracket":{"ar":0.0229,"instances":231},"pin":{"ar":0.5627,"instances":233},"block":{"ar":0.2827,"instances":208},"flange":{"ar":0.4305,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.0043,"instances":46},"50%-90%":{"ar":0.1275,"instances":92},"90%-100%":{"ar":0.3686,"instances":753}}},"noise":{"instances":891,"ap":0.7892,"ap50":0.902,"miou":0.8665,"ar":0.2352,"ar_vsd":0.1872,"ar_mssd":0.2021,"ar_mspd":0.3163,"add_10":0.2604,"latency_ms":{"median":33.9939,"p95":49.8217},"ar_interval":[0.2194,0.2525],"by_object":{"bracket":{"ar":0.0139,"instances":231},"pin":{"ar":0.4334,"instances":233},"block":{"ar":0.1854,"instances":208},"flange":{"ar":0.3051,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.0033,"instances":46},"50%-90%":{"ar":0.063,"instances":92},"90%-100%":{"ar":0.2704,"instances":753}}},"blur":{"instances":891,"ap":0.7497,"ap50":0.9164,"miou":0.864,"ar":0.2834,"ar_vsd":0.2277,"ar_mssd":0.2566,"ar_mspd":0.366,"add_10":0.2952,"latency_ms":{"median":34.7315,"p95":54.1053},"ar_interval":[0.2661,0.3025],"by_object":{"bracket":{"ar":0.0235,"instances":231},"pin":{"ar":0.4966,"instances":233},"block":{"ar":0.2458,"instances":208},"flange":{"ar":0.3664,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.0036,"instances":46},"50%-90%":{"ar":0.0851,"instances":92},"90%-100%":{"ar":0.3247,"instances":753}}},"dark":{"instances":891,"ap":0.8395,"ap50":0.927,"miou":0.9073,"ar":0.2947,"ar_vsd":0.2391,"ar_mssd":0.2652,"ar_mspd":0.3799,"add_10":0.3288,"latency_ms":{"median":33.8338,"p95":52.4646},"ar_interval":[0.2776,0.3125],"by_object":{"bracket":{"ar":0.0138,"instances":231},"pin":{"ar":0.5284,"instances":233},"block":{"ar":0.2526,"instances":208},"flange":{"ar":0.3825,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.0036,"instances":46},"50%-90%":{"ar":0.1195,"instances":92},"90%-100%":{"ar":0.3339,"instances":753}}}}},"coordinates-depth":{"inputs":"RGB-D","conditions":{"clean":{"instances":891,"ap":0.8564,"ap50":0.9278,"miou":0.9174,"ar":0.5743,"ar_vsd":0.5401,"ar_mssd":0.6229,"ar_mspd":0.5599,"add_10":0.6655,"latency_ms":{"median":34.0988,"p95":46.1219},"ar_interval":[0.5557,0.5924],"by_object":{"bracket":{"ar":0.1854,"instances":231},"pin":{"ar":0.8245,"instances":233},"block":{"ar":0.5631,"instances":208},"flange":{"ar":0.7291,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.0365,"instances":46},"50%-90%":{"ar":0.3305,"instances":92},"90%-100%":{"ar":0.637,"instances":753}}},"noise":{"instances":891,"ap":0.7892,"ap50":0.902,"miou":0.8665,"ar":0.5067,"ar_vsd":0.4734,"ar_mssd":0.5581,"ar_mspd":0.4887,"add_10":0.6263,"latency_ms":{"median":42.8556,"p95":54.9815},"ar_interval":[0.4861,0.5258],"by_object":{"bracket":{"ar":0.1594,"instances":231},"pin":{"ar":0.7471,"instances":233},"block":{"ar":0.493,"instances":208},"flange":{"ar":0.6304,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.0072,"instances":46},"50%-90%":{"ar":0.2804,"instances":92},"90%-100%":{"ar":0.5649,"instances":753}}},"blur":{"instances":891,"ap":0.7497,"ap50":0.9164,"miou":0.864,"ar":0.5384,"ar_vsd":0.503,"ar_mssd":0.5875,"ar_mspd":0.5247,"add_10":0.6487,"latency_ms":{"median":45.6142,"p95":62.7818},"ar_interval":[0.5188,0.558],"by_object":{"bracket":{"ar":0.1638,"instances":231},"pin":{"ar":0.7861,"instances":233},"block":{"ar":0.5308,"instances":208},"flange":{"ar":0.6773,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.0585,"instances":46},"50%-90%":{"ar":0.2735,"instances":92},"90%-100%":{"ar":0.6001,"instances":753}}},"dark":{"instances":891,"ap":0.8395,"ap50":0.927,"miou":0.9073,"ar":0.5538,"ar_vsd":0.519,"ar_mssd":0.6025,"ar_mspd":0.5401,"add_10":0.6566,"latency_ms":{"median":43.9564,"p95":65.8455},"ar_interval":[0.5346,0.5737],"by_object":{"bracket":{"ar":0.1721,"instances":231},"pin":{"ar":0.7943,"instances":233},"block":{"ar":0.5478,"instances":208},"flange":{"ar":0.7065,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.0265,"instances":46},"50%-90%":{"ar":0.3049,"instances":92},"90%-100%":{"ar":0.6165,"instances":753}}}}},"coordinates-depth-icp":{"inputs":"RGB-D","conditions":{"clean":{"instances":891,"ap":0.8564,"ap50":0.9278,"miou":0.9174,"ar":0.6969,"ar_vsd":0.6883,"ar_mssd":0.7213,"ar_mspd":0.6811,"add_10":0.7385,"latency_ms":{"median":111.9767,"p95":175.5044},"ar_interval":[0.6771,0.7179],"by_object":{"bracket":{"ar":0.341,"instances":231},"pin":{"ar":0.9007,"instances":233},"block":{"ar":0.7069,"instances":208},"flange":{"ar":0.8461,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.0657,"instances":46},"50%-90%":{"ar":0.4371,"instances":92},"90%-100%":{"ar":0.7672,"instances":753}}},"noise":{"instances":891,"ap":0.7892,"ap50":0.902,"miou":0.8665,"ar":0.6401,"ar_vsd":0.6304,"ar_mssd":0.6687,"ar_mspd":0.6213,"add_10":0.7026,"latency_ms":{"median":104.9615,"p95":166.4914},"ar_interval":[0.6193,0.6609],"by_object":{"bracket":{"ar":0.309,"instances":231},"pin":{"ar":0.8356,"instances":233},"block":{"ar":0.6351,"instances":208},"flange":{"ar":0.7863,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.0109,"instances":46},"50%-90%":{"ar":0.3664,"instances":92},"90%-100%":{"ar":0.712,"instances":753}}},"blur":{"instances":891,"ap":0.7497,"ap50":0.9164,"miou":0.864,"ar":0.6604,"ar_vsd":0.6516,"ar_mssd":0.685,"ar_mspd":0.6447,"add_10":0.7116,"latency_ms":{"median":99.0467,"p95":158.0442},"ar_interval":[0.6396,0.6826],"by_object":{"bracket":{"ar":0.289,"instances":231},"pin":{"ar":0.8701,"instances":233},"block":{"ar":0.664,"instances":208},"flange":{"ar":0.8256,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.0837,"instances":46},"50%-90%":{"ar":0.3747,"instances":92},"90%-100%":{"ar":0.7305,"instances":753}}},"dark":{"instances":891,"ap":0.8395,"ap50":0.927,"miou":0.9073,"ar":0.6792,"ar_vsd":0.6711,"ar_mssd":0.7064,"ar_mspd":0.6602,"add_10":0.7329,"latency_ms":{"median":120.319,"p95":195.9225},"ar_interval":[0.6593,0.699],"by_object":{"bracket":{"ar":0.3264,"instances":231},"pin":{"ar":0.877,"instances":233},"block":{"ar":0.6915,"instances":208},"flange":{"ar":0.8292,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.0496,"instances":46},"50%-90%":{"ar":0.4092,"instances":92},"90%-100%":{"ar":0.7507,"instances":753}}}}},"colour-icp":{"inputs":"RGB-D","conditions":{"clean":{"instances":891,"ap":0.6218,"ap50":0.9024,"miou":0.8305,"ar":0.6657,"ar_vsd":0.6522,"ar_mssd":0.7038,"ar_mspd":0.6411,"add_10":0.8058,"latency_ms":{"median":842.0239,"p95":1532.4289},"ar_interval":[0.6435,0.6871],"by_object":{"bracket":{"ar":0.4413,"instances":231},"pin":{"ar":0.8239,"instances":233},"block":{"ar":0.6827,"instances":208},"flange":{"ar":0.718,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.2167,"instances":46},"50%-90%":{"ar":0.4562,"instances":92},"90%-100%":{"ar":0.7187,"instances":753}}},"noise":{"instances":891,"ap":0.4357,"ap50":0.6865,"miou":0.6327,"ar":0.5416,"ar_vsd":0.5353,"ar_mssd":0.5752,"ar_mspd":0.5144,"add_10":0.679,"latency_ms":{"median":750.0656,"p95":1206.4573},"ar_interval":[0.5189,0.5663],"by_object":{"bracket":{"ar":0.2844,"instances":231},"pin":{"ar":0.8175,"instances":233},"block":{"ar":0.5609,"instances":208},"flange":{"ar":0.5012,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.162,"instances":46},"50%-90%":{"ar":0.3871,"instances":92},"90%-100%":{"ar":0.5837,"instances":753}}},"blur":{"instances":891,"ap":0.4405,"ap50":0.8187,"miou":0.7385,"ar":0.594,"ar_vsd":0.5828,"ar_mssd":0.6311,"ar_mspd":0.5682,"add_10":0.7542,"latency_ms":{"median":718.6167,"p95":1259.7576},"ar_interval":[0.5722,0.6169],"by_object":{"bracket":{"ar":0.3327,"instances":231},"pin":{"ar":0.7935,"instances":233},"block":{"ar":0.6089,"instances":208},"flange":{"ar":0.6433,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.1441,"instances":46},"50%-90%":{"ar":0.4075,"instances":92},"90%-100%":{"ar":0.6443,"instances":753}}},"dark":{"instances":891,"ap":0.5726,"ap50":0.8569,"miou":0.7765,"ar":0.6331,"ar_vsd":0.6267,"ar_mssd":0.668,"ar_mspd":0.6045,"add_10":0.7677,"latency_ms":{"median":757.0687,"p95":1263.6213},"ar_interval":[0.6101,0.655],"by_object":{"bracket":{"ar":0.3761,"instances":231},"pin":{"ar":0.8265,"instances":233},"block":{"ar":0.6591,"instances":208},"flange":{"ar":0.6737,"instances":219}},"by_visibility":{"10%-50%":{"ar":0.1996,"instances":46},"50%-90%":{"ar":0.447,"instances":92},"90%-100%":{"ar":0.6823,"instances":753}}}}}}}], COLOURS = {"colour-icp": "#eb6834", "coordinates-pnp": "#1baf7a", "coordinates-depth": "#4a3aa7", "coordinates-depth-icp": "#2a78d6"};
+const $ = id => document.getElementById(id), f = (x, d = 3) => x == null ? "–" : x.toFixed(d);
+const el = (tag, text, parent) => { const e = document.createElement(tag); if (text != null) e.textContent = text; parent?.append(e); return e; };
+RUNS.forEach((r, i) => $("machine").add(new Option(r.label || r.processor, i)));
+function named(name, parent) { const k = el("span", null, parent); k.className = "key"; k.style.background = COLOURS[name] || "#888"; parent.append(name); }
+function draw() {
+  const run = RUNS[$("machine").value], methods = Object.entries(run.methods), old = $("condition").value;
+  const conditions = Object.keys(methods[0][1].conditions);
+  $("condition").replaceChildren(...conditions.map(c => new Option(c, c)));
+  if (conditions.includes(old)) $("condition").value = old;
+  const c = $("condition").value, split = $("split").value;
+  $("about").textContent = `${run.scenes} test scenes, ${methods[0][1].conditions[c].instances} object instances, ${run.processor}`;
+  const t = $("scores"); t.replaceChildren();
+  const head = el("tr", null, t);
+  ["Method", "Input", "AP", "AP50", "Mask IoU", "AR", "VSD", "MSSD", "MSPD", "ADD(-S)", "Median ms", "95 % ms"].forEach(h => el("th", h, head));
+  methods.sort((a, b) => b[1].conditions[c].ar - a[1].conditions[c].ar);
+  for (const [name, m] of methods) {
+    const r = m.conditions[c], row = el("tr", null, t);
+    named(name, el("td", null, row)); el("td", m.inputs, row);
+    [r.ap, r.ap50, r.miou, r.ar, r.ar_vsd, r.ar_mssd, r.ar_mspd, r.add_10].forEach(x => el("td", f(x), row));
+    el("td", f(r.latency_ms.median, 0), row); el("td", f(r.latency_ms.p95, 0), row);
+  }
+  const bars = $("bars"); bars.replaceChildren();
+  for (const g of Object.keys(methods[0][1].conditions[c][split])) {
+    el("div", `${g} (${methods[0][1].conditions[c][split][g].instances} instances)`, bars).className = "group";
+    for (const [name, m] of methods) {
+      const v = m.conditions[c][split][g].ar, row = el("div", null, bars); row.className = "bar";
+      el("span", name, row);
+      const track = el("div", null, row), fill = el("div", null, track);
+      track.className = "track"; fill.className = "fill"; fill.style.width = `${100 * (v || 0)}%`; fill.style.background = COLOURS[name] || "#888";
+      el("span", f(v), row);
+    }
+  }
+}
+["machine", "condition", "split"].forEach(id => $(id).addEventListener("change", draw)); draw();
+</script>
+</html>

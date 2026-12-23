@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>posebench results</title>
+<style>
+:root{--bg:#fff;--ink:#1f2328;--soft:#59636e;--line:#d8dee4;--track:#eef1f4}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#e6edf3;--soft:#9198a1;--line:#30363d;--track:#1c232c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:32px 20px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:36px 0 10px}p{color:var(--soft);margin:4px 0 20px}
+.controls{display:flex;flex-wrap:wrap;gap:16px}label{color:var(--soft)}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;margin-left:6px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--soft);font-weight:500}
+.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.bar{display:grid;grid-template-columns:190px 1fr 56px;gap:12px;align-items:center;margin:5px 0;font-variant-numeric:tabular-nums}
+.track{background:var(--track);border-radius:4px;height:14px}.fill{height:14px;border-radius:0 4px 4px 0}
+.group{margin:16px 0 4px;color:var(--soft)}
+@media(max-width:600px){.bar{grid-template-columns:120px 1fr 48px;font-size:13px}}
+</style>
+<main>
+<h1>Pose benchmark</h1><p id="about"></p>
+<div class="controls">
+<label>Machine<select id="machine"></select></label>
+<label>Condition<select id="condition"></select></label>
+<label>Break down by<select id="split"><option value="by_object">object</option><option value="by_visibility">visible part</option></select></label>
+</div>
+<h2>Scores</h2><div class="scroll"><table id="scores"></table></div>
+<h2>Pose average recall</h2><div id="bars"></div>
+</main>
+<script>
+const RUNS = /*DATA*/null, COLOURS = /*COLOURS*/null;
+const $ = id => document.getElementById(id), f = (x, d = 3) => x == null ? "–" : x.toFixed(d);
+const el = (tag, text, parent) => { const e = document.createElement(tag); if (text != null) e.textContent = text; parent?.append(e); return e; };
+RUNS.forEach((r, i) => $("machine").add(new Option(r.label || r.processor, i)));
+function named(name, parent) { const k = el("span", null, parent); k.className = "key"; k.style.background = COLOURS[name] || "#888"; parent.append(name); }
+function draw() {
+  const run = RUNS[$("machine").value], methods = Object.entries(run.methods), old = $("condition").value;
+  const conditions = Object.keys(methods[0][1].conditions);
+  $("condition").replaceChildren(...conditions.map(c => new Option(c, c)));
+  if (conditions.includes(old)) $("condition").value = old;
+  const c = $("condition").value, split = $("split").value;
+  $("about").textContent = `${run.scenes} test scenes, ${methods[0][1].conditions[c].instances} object instances, ${run.processor}`;
+  const t = $("scores"); t.replaceChildren();
+  const head = el("tr", null, t);
+  ["Method", "Input", "AP", "AP50", "Mask IoU", "AR", "VSD", "MSSD", "MSPD", "ADD(-S)", "Median ms", "95 % ms"].forEach(h => el("th", h, head));
+  methods.sort((a, b) => b[1].conditions[c].ar - a[1].conditions[c].ar);
+  for (const [name, m] of methods) {
+    const r = m.conditions[c], row = el("tr", null, t);
+    named(name, el("td", null, row)); el("td", m.inputs, row);
+    [r.ap, r.ap50, r.miou, r.ar, r.ar_vsd, r.ar_mssd, r.ar_mspd, r.add_10].forEach(x => el("td", f(x), row));
+    el("td", f(r.latency_ms.median, 0), row); el("td", f(r.latency_ms.p95, 0), row);
+  }
+  const bars = $("bars"); bars.replaceChildren();
+  for (const g of Object.keys(methods[0][1].conditions[c][split])) {
+    el("div", `${g} (${methods[0][1].conditions[c][split][g].instances} instances)`, bars).className = "group";
+    for (const [name, m] of methods) {
+      const v = m.conditions[c][split][g].ar, row = el("div", null, bars); row.className = "bar";
+      el("span", name, row);
+      const track = el("div", null, row), fill = el("div", null, track);
+      track.className = "track"; fill.className = "fill"; fill.style.width = `${100 * (v || 0)}%`; fill.style.background = COLOURS[name] || "#888";
+      el("span", f(v), row);
+    }
+  }
+}
+["machine", "condition", "split"].forEach(id => $(id).addEventListener("change", draw)); draw();
+</script>
+</html>
