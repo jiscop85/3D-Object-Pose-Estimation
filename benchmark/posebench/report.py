@@ -18,8 +18,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS, FIGURES = ROOT / "results", ROOT / "figures"
 INK, SOFT, GRID = "#1f2328", "#59636e", "#d8dee4"
-COLOURS = dict(zip(("colour-icp", "coordinates-pnp", "coordinates-depth", "coordinates-depth-icp"),
-                   ("#eb6834", "#1baf7a", "#4a3aa7", "#2a78d6")))
+COLOURS = dict(zip(("colour-icp", "coordinates-pnp", "coordinates-depth", "coordinates-depth-icp",
+                    "coordinates-depth-search"),
+                   ("#eb6834", "#1baf7a", "#4a3aa7", "#2a78d6", "#b3261e")))
 OUTLINES = ((255, 160, 60), (240, 240, 240), (90, 170, 255), (110, 230, 130))
 
 
@@ -62,7 +63,7 @@ def conditions_figure(result):
     names = list(result["methods"])
     for j, name in enumerate(names):
         r = [result["methods"][name]["conditions"][c] for c in CONDITIONS]
-        x, y = np.arange(len(CONDITIONS)) + (j - (len(names) - 1) / 2) * .17, np.array([q["ar"] for q in r])
+        x, y = np.arange(len(CONDITIONS)) + (j - (len(names) - 1) / 2) * .15, np.array([q["ar"] for q in r])
         interval = np.array([q["ar_interval"] for q in r]).T
         ax.errorbar(x, y, np.abs(interval - y), fmt="o", ms=6, lw=3, capsize=5, color=COLOURS[name], label=name)
     ax.set_xticks(range(len(CONDITIONS)), CONDITIONS, color=INK, fontsize=12)
@@ -72,7 +73,7 @@ def conditions_figure(result):
     ax.grid(axis="y", color=GRID, lw=.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
-    ax.legend(ncol=4, frameon=False, loc="upper center", bbox_to_anchor=(.5, 1.14), fontsize=10, labelcolor=INK,
+    ax.legend(ncol=3, frameon=False, loc="upper center", bbox_to_anchor=(.5, 1.24), fontsize=10, labelcolor=INK,
               handletextpad=.2, columnspacing=1.2)
     fig.tight_layout()
     fig.savefig(FIGURES / "conditions.png", facecolor="white")
