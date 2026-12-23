@@ -1,0 +1,17 @@
+{
+ "test": {
+  "scenes": 300,
+  "sha256": "f8a29e193f0ac995159468ef5a8936b61326d39800009ed26e86152a47ee86e6",
+  "mean_rgb": 119.18
+ },
+ "val": {
+  "scenes": 100,
+  "sha256": "3784fd9f9a8b184752774d32f2beb574333369a71fc0b4d8b21b716a756a4911",
+  "mean_rgb": 119.578
+ },
+ "train": {
+  "scenes": 500,
+  "sha256": "e365d8e3dd2f1df19cb514a96fdd4ea95ccd463734989f632414db2b876a3508",
+  "mean_rgb": 122.924
+ }
+}
