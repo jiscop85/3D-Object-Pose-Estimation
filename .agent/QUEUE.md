@@ -6,7 +6,8 @@ Each step is one meaningful change with its test. No commits for the sake of a c
 ## 1. Benchmark for detection, segmentation and 6D pose (branch `feat/pose-benchmark`)
 - [x] C++ core, metrics checked against bop_toolkit and pycocotools, seeded data, network, classical baseline, dashboard, CI
 - [x] Search from several rotations where the rendered pose does not explain the depth: AR 0.70 -> 0.80 on `test`
-- [ ] The bracket is still the weakest object; find out why (ambiguous views or missing resolution)
+- [x] The bracket is still the weakest object; find out why: neither ambiguous views nor resolution, but the search (start translation). Fixed: bracket AR 0.570 -> 0.702 on `test`, all methods 0.801 -> 0.855
+- [ ] The remaining bracket misses (19 of 72 on `val`) are still search failures: better start rotations, e.g. from the network's coordinates, instead of more of them
 - [x] BOP-format writer (`scene_gt.json`, `scene_camera.json`, results CSV), tested against `bop_toolkit`
 - [x] ONNX export of the network with equal outputs, and its latency as a second hardware/runtime target in the dashboard
 - [x] Depth degradation conditions (missing patches, stronger noise)
