@@ -49,14 +49,16 @@ def box_of(mask):
     return (int(x.min()), int(y.min()), int(np.ptp(x)) + 1, int(np.ptp(y)) + 1)
 
 
-def make_scene(seed):
-    rng, cam, meshes = np.random.default_rng(seed), CAMERA, objects()
+def make_scene(seed, camera=CAMERA, noise=True):
+    """``camera`` and ``noise`` only serve diagnosis: the same objects in the same poses, seen by another camera or by
+    a perfect sensor. Placement always uses the benchmark camera, and the defaults give the benchmark scene."""
+    rng, cam, meshes = np.random.default_rng(seed), camera, objects()
     shape = (cam.height, cam.width)
 
     def place(z_range=(.35, .75)):
-        z = rng.uniform(*z_range)
-        x, y = rng.uniform(.12, .88) * (cam.width - 1), rng.uniform(.12, .88) * (cam.height - 1)
-        return np.array([(x - cam.cx) / cam.fx * z, (y - cam.cy) / cam.fy * z, z])
+        z, c = rng.uniform(*z_range), CAMERA
+        x, y = rng.uniform(.12, .88) * (c.width - 1), rng.uniform(.12, .88) * (c.height - 1)
+        return np.array([(x - c.cx) / c.fx * z, (y - c.cy) / c.fy * z, z])
 
     drawn, placed = [], []
     for object_id in rng.permutation(len(meshes))[:rng.integers(2, 5)] + 1:
@@ -105,6 +107,9 @@ def make_scene(seed):
         if visible >= MIN_VISIBLE and mask.sum() >= 20:
             instances.append(Instance(object_id, r, t, float(visible), box_of(mask)))
 
+    if not noise:
+        return Scene((np.clip(colour, 0, 1) * 255 + .5).astype(np.uint8), depth.astype(np.float32), labels, coordinates,
+                     instances)
     rgb = np.clip(colour * rng.uniform(.8, 1.15) + rng.normal(0, .015, (*shape, 3)), 0, 1)
     noisy = depth + rng.normal(size=shape) * (.0012 + .0019 * (depth - .4) ** 2)      # structured-light sensor model
     noisy[rng.random(shape) < .02] = 0
