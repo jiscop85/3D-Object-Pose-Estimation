@@ -10,6 +10,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
+from .core import render_depth
 from .dataset import CAMERA, box_of, random_rotation
 from .geometry import depth_agreement, icp, pnp, ransac_rigid
 from .objects import objects
@@ -102,7 +103,7 @@ class CoordinatesDepthICP(CoordinatesDepth):
 class CoordinatesDepthSearch(Network):
     """Checks its own result. The pose from the network is rendered and compared with the depth image; if they do not
     agree well enough, ICP is repeated from other rotations and the pose that explains the depth best is kept."""
-    accept, starts = .75, 40
+    accept, starts = .75, 160
 
     def __init__(self):
         super().__init__()
@@ -135,10 +136,25 @@ def search(mesh, observed, depth, mask, rotations, finalists=3):
     points = observed[::max(1, len(observed) // 120)]
     centre = np.median(points, 0)
     centre = centre * (1 + .2 * mesh.diameter / np.linalg.norm(centre))                    # the surface is in front
-    tried = [icp(mesh, points, r, centre, iterations=12) for r in rotations]
+    tried = [icp(mesh, points, r, start_translation(mesh, r, centre, points) if CENTRED_STARTS else centre,
+                 iterations=12) for r in rotations]
     tried.sort(key=lambda p: -depth_agreement(mesh, CAMERA, depth, mask, *p))
     finished = [icp(mesh, points, *p) for p in tried[:finalists]]
     return max(((depth_agreement(mesh, CAMERA, depth, mask, *p), *p) for p in finished), key=lambda z: z[0])
+
+
+CENTRED_STARTS = True                      # False: the old start, kept for the comparison in ``diagnose ablation``
+
+
+def start_translation(mesh, r, guess, observed):
+    """Where to put the object for an ICP start with rotation r: so that the part of it the camera would see has its
+    centre on the centre of the observed points. The origin of a part is not on its surface, and for a bent part like
+    the bracket it is not even inside it, so placing the origin near the points starts ICP far from the truth."""
+    d = render_depth(mesh, r, guess, CAMERA)
+    if not (d > 0).any():
+        return guess
+    seen = (CAMERA.backproject(d)[d > 0] - guess) @ r                   # the visible surface, in the object frame
+    return observed.mean(0) - r @ seen.mean(0)
 
 
 def refine(mesh, observed, r, t, limit=400):
@@ -151,7 +167,7 @@ def refine(mesh, observed, r, t, limit=400):
 @register("colour-icp", inputs="RGB-D")
 class ColourICP:
     """No learning: segment by the known colour, then ICP from many start rotations; the best rendered depth wins."""
-    starts = 40
+    starts = 160                           # the same search as above, so that both get the same budget
 
     def __init__(self):
         rng = np.random.default_rng(0)

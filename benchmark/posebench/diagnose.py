@@ -1,6 +1,8 @@
 """Why does a method miss an object? Each miss is put into one of five causes.
 
     python -m posebench.diagnose            coordinates-depth-search on the validation split -> results/diagnosis.json
+    python -m posebench.diagnose ablation   start translation and number of start rotations
+                                            -> results/search_ablation.json
 
 A miss is an instance whose estimated pose is 10 % of the object diameter or more away from the truth (ADD, or ADD-S
 for symmetric objects). The estimate and the true pose are both rendered and compared with the depth image, first with
@@ -104,8 +106,30 @@ def median(values):
     return float(np.median(values)) if values else None
 
 
+def ablation(count=100, starts=(40, 160, 320)):
+    """The search of ``coordinates-depth-search`` with the old and the new start translation and several numbers of
+    start rotations, on the validation split. This is where the defaults were chosen."""
+    from . import methods
+    from .evaluate import evaluate
+    keep, out = (methods.CENTRED_STARTS, methods.CoordinatesDepthSearch.starts), []
+    try:
+        for centred in (False, True):
+            for n in starts:
+                methods.CENTRED_STARTS, methods.CoordinatesDepthSearch.starts = centred, n
+                r = evaluate(methods.CoordinatesDepthSearch(), "clean", count, split="val")
+                out.append({"start": "visible centre" if centred else "origin behind the points", "rotations": n,
+                            "ar": round(r["ar"], 3), "add_10": round(r["add_10"], 3),
+                            "bracket_ar": round(r["by_object"]["bracket"]["ar"], 3),
+                            "median_ms": round(r["latency_ms"]["median"])})
+                print(out[-1], flush=True)
+    finally:
+        methods.CENTRED_STARTS, methods.CoordinatesDepthSearch.starts = keep
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("job", nargs="?", choices=["causes", "ablation"], default="causes")
     ap.add_argument("--method", default="coordinates-depth-search", choices=list(METHODS))
     ap.add_argument("--scenes", type=int, default=100)
     ap.add_argument("--out")
@@ -116,11 +140,20 @@ def main():
         with open(a.out or RESULTS / name, "w") as f:
             json.dump(data, f, indent=1)
             f.write("\n")
-    rows = diagnose(METHODS[a.method](), a.scenes)
-    result = {"method": a.method, "split": "val", "scenes": a.scenes, "summary": summary(rows), "instances": rows}
-    for name, s in result["summary"].items():
-        print(f"{name:8} {s['misses']:3}/{s['instances']:3} missed  " +
-              "  ".join(f"{c} {n}" for c, n in s["causes"].items()))
+    if a.job == "ablation":
+        write("search_ablation.json", {"split": "val", "scenes": a.scenes, "runs": ablation(a.scenes)})
+        return
+    from . import methods
+    result = {"method": a.method, "split": "val", "scenes": a.scenes}
+    keep = methods.CENTRED_STARTS, methods.CoordinatesDepthSearch.starts
+    for label, setting in (("before", (False, 40)), ("after", keep)):     # the search before and after the change
+        methods.CENTRED_STARTS, methods.CoordinatesDepthSearch.starts = setting
+        rows = diagnose(METHODS[a.method](), a.scenes)
+        result[label] = {"summary": summary(rows), "instances": rows}
+        for name, s in result[label]["summary"].items():
+            print(f"{label:6} {name:8} {s['misses']:3}/{s['instances']:3} missed  " +
+                  "  ".join(f"{c} {n}" for c, n in s["causes"].items()), flush=True)
+    methods.CENTRED_STARTS, methods.CoordinatesDepthSearch.starts = keep
     write("diagnosis.json", result)
 
 
