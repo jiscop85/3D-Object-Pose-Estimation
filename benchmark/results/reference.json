@@ -1,8 +1,8 @@
 {
- "label": "Intel(R) Xeon(R) Processor @ 2.10GHz, torch",
+ "label": "Intel(R) Xeon(R) Processor @ 2.30GHz, torch",
  "split": "test",
  "scenes": 60,
- "processor": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
  "python": "3.13.18",
  "methods": {
   "coordinates-pnp": {
@@ -19,8 +19,8 @@
      "ar_mspd": 0.4221,
      "add_10": 0.3837,
      "latency_ms": {
-      "median": 28.0764,
-      "p95": 40.8471
+      "median": 24.5263,
+      "p95": 33.9674
      },
      "ar_interval": [
       0.2951,
@@ -75,8 +75,8 @@
      "ar_mspd": 0.5535,
      "add_10": 0.6512,
      "latency_ms": {
-      "median": 39.2507,
-      "p95": 56.0115
+      "median": 28.1719,
+      "p95": 37.011
      },
      "ar_interval": [
       0.5142,
@@ -131,8 +131,8 @@
      "ar_mspd": 0.6558,
      "add_10": 0.7093,
      "latency_ms": {
-      "median": 137.009,
-      "p95": 247.8073
+      "median": 71.1123,
+      "p95": 99.3094
      },
      "ar_interval": [
       0.6223,
@@ -181,48 +181,48 @@
      "ap": 0.8552,
      "ap50": 0.9108,
      "miou": 0.9128,
-     "ar": 0.7594,
-     "ar_vsd": 0.7614,
-     "ar_mssd": 0.7744,
-     "ar_mspd": 0.7424,
-     "add_10": 0.8256,
+     "ar": 0.8322,
+     "ar_vsd": 0.8326,
+     "ar_mssd": 0.8477,
+     "ar_mspd": 0.8163,
+     "add_10": 0.8779,
      "latency_ms": {
-      "median": 293.8547,
-      "p95": 747.38
+      "median": 697.8574,
+      "p95": 1974.3851
      },
      "ar_interval": [
-      0.7152,
-      0.805
+      0.7849,
+      0.8769
      ],
      "by_object": {
       "bracket": {
-       "ar": 0.4861,
+       "ar": 0.6816,
        "instances": 43
       },
       "pin": {
-       "ar": 0.8382,
+       "ar": 0.8874,
        "instances": 47
       },
       "block": {
-       "ar": 0.863,
+       "ar": 0.8932,
        "instances": 40
       },
       "flange": {
-       "ar": 0.8525,
+       "ar": 0.8663,
        "instances": 42
       }
      },
      "by_visibility": {
       "10%-50%": {
-       "ar": 0.1537,
+       "ar": 0.2883,
        "instances": 10
       },
       "50%-90%": {
-       "ar": 0.5383,
+       "ar": 0.6025,
        "instances": 16
       },
       "90%-100%": {
-       "ar": 0.8251,
+       "ar": 0.8946,
        "instances": 146
       }
      }
@@ -234,51 +234,51 @@
    "conditions": {
     "clean": {
      "instances": 172,
-     "ap": 0.6118,
-     "ap50": 0.8841,
+     "ap": 0.6229,
+     "ap50": 0.8874,
      "miou": 0.8369,
-     "ar": 0.633,
-     "ar_vsd": 0.61,
-     "ar_mssd": 0.6785,
-     "ar_mspd": 0.6105,
-     "add_10": 0.7965,
+     "ar": 0.802,
+     "ar_vsd": 0.7745,
+     "ar_mssd": 0.85,
+     "ar_mspd": 0.7814,
+     "add_10": 0.8837,
      "latency_ms": {
-      "median": 702.7082,
-      "p95": 1081.6521
+      "median": 1920.9275,
+      "p95": 2799.7575
      },
      "ar_interval": [
-      0.5815,
-      0.6815
+      0.7642,
+      0.8383
      ],
      "by_object": {
       "bracket": {
-       "ar": 0.343,
+       "ar": 0.5888,
        "instances": 43
       },
       "pin": {
-       "ar": 0.8318,
+       "ar": 0.9065,
        "instances": 47
       },
       "block": {
-       "ar": 0.6342,
+       "ar": 0.8307,
        "instances": 40
       },
       "flange": {
-       "ar": 0.7062,
+       "ar": 0.876,
        "instances": 42
       }
      },
      "by_visibility": {
       "10%-50%": {
-       "ar": 0.3277,
+       "ar": 0.5097,
        "instances": 10
       },
       "50%-90%": {
-       "ar": 0.5281,
+       "ar": 0.6442,
        "instances": 16
       },
       "90%-100%": {
-       "ar": 0.6654,
+       "ar": 0.8393,
        "instances": 146
       }
      }

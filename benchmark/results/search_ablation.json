@@ -1,0 +1,54 @@
+{
+ "split": "val",
+ "scenes": 100,
+ "runs": [
+  {
+   "start": "origin behind the points",
+   "rotations": 40,
+   "ar": 0.791,
+   "add_10": 0.862,
+   "bracket_ar": 0.482,
+   "median_ms": 231
+  },
+  {
+   "start": "origin behind the points",
+   "rotations": 160,
+   "ar": 0.831,
+   "add_10": 0.876,
+   "bracket_ar": 0.568,
+   "median_ms": 634
+  },
+  {
+   "start": "origin behind the points",
+   "rotations": 320,
+   "ar": 0.834,
+   "add_10": 0.876,
+   "bracket_ar": 0.587,
+   "median_ms": 1337
+  },
+  {
+   "start": "visible centre",
+   "rotations": 40,
+   "ar": 0.804,
+   "add_10": 0.879,
+   "bracket_ar": 0.484,
+   "median_ms": 247
+  },
+  {
+   "start": "visible centre",
+   "rotations": 160,
+   "ar": 0.856,
+   "add_10": 0.9,
+   "bracket_ar": 0.645,
+   "median_ms": 730
+  },
+  {
+   "start": "visible centre",
+   "rotations": 320,
+   "ar": 0.87,
+   "add_10": 0.91,
+   "bracket_ar": 0.697,
+   "median_ms": 1354
+  }
+ ]
+}
