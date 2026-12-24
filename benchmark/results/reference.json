@@ -1,0 +1,289 @@
+{
+ "label": "Intel(R) Xeon(R) Processor @ 2.30GHz, torch",
+ "split": "test",
+ "scenes": 60,
+ "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "python": "3.13.18",
+ "methods": {
+  "coordinates-pnp": {
+   "inputs": "RGB",
+   "conditions": {
+    "clean": {
+     "instances": 172,
+     "ap": 0.8552,
+     "ap50": 0.9108,
+     "miou": 0.9128,
+     "ar": 0.3379,
+     "ar_vsd": 0.2834,
+     "ar_mssd": 0.3081,
+     "ar_mspd": 0.4221,
+     "add_10": 0.3837,
+     "latency_ms": {
+      "median": 24.5263,
+      "p95": 33.9674
+     },
+     "ar_interval": [
+      0.2951,
+      0.3811
+     ],
+     "by_object": {
+      "bracket": {
+       "ar": 0.0199,
+       "instances": 43
+      },
+      "pin": {
+       "ar": 0.538,
+       "instances": 47
+      },
+      "block": {
+       "ar": 0.3292,
+       "instances": 40
+      },
+      "flange": {
+       "ar": 0.4478,
+       "instances": 42
+      }
+     },
+     "by_visibility": {
+      "10%-50%": {
+       "ar": 0.0,
+       "instances": 10
+      },
+      "50%-90%": {
+       "ar": 0.1615,
+       "instances": 16
+      },
+      "90%-100%": {
+       "ar": 0.3804,
+       "instances": 146
+      }
+     }
+    }
+   }
+  },
+  "coordinates-depth": {
+   "inputs": "RGB-D",
+   "conditions": {
+    "clean": {
+     "instances": 172,
+     "ap": 0.8552,
+     "ap50": 0.9108,
+     "miou": 0.9128,
+     "ar": 0.5637,
+     "ar_vsd": 0.5289,
+     "ar_mssd": 0.6087,
+     "ar_mspd": 0.5535,
+     "add_10": 0.6512,
+     "latency_ms": {
+      "median": 28.1719,
+      "p95": 37.011
+     },
+     "ar_interval": [
+      0.5142,
+      0.6103
+     ],
+     "by_object": {
+      "bracket": {
+       "ar": 0.2129,
+       "instances": 43
+      },
+      "pin": {
+       "ar": 0.7179,
+       "instances": 47
+      },
+      "block": {
+       "ar": 0.5692,
+       "instances": 40
+      },
+      "flange": {
+       "ar": 0.7451,
+       "instances": 42
+      }
+     },
+     "by_visibility": {
+      "10%-50%": {
+       "ar": 0.0103,
+       "instances": 10
+      },
+      "50%-90%": {
+       "ar": 0.3431,
+       "instances": 16
+      },
+      "90%-100%": {
+       "ar": 0.6258,
+       "instances": 146
+      }
+     }
+    }
+   }
+  },
+  "coordinates-depth-icp": {
+   "inputs": "RGB-D",
+   "conditions": {
+    "clean": {
+     "instances": 172,
+     "ap": 0.8552,
+     "ap50": 0.9108,
+     "miou": 0.9128,
+     "ar": 0.6734,
+     "ar_vsd": 0.6713,
+     "ar_mssd": 0.693,
+     "ar_mspd": 0.6558,
+     "add_10": 0.7093,
+     "latency_ms": {
+      "median": 71.1123,
+      "p95": 99.3094
+     },
+     "ar_interval": [
+      0.6223,
+      0.724
+     ],
+     "by_object": {
+      "bracket": {
+       "ar": 0.345,
+       "instances": 43
+      },
+      "pin": {
+       "ar": 0.7952,
+       "instances": 47
+      },
+      "block": {
+       "ar": 0.6953,
+       "instances": 40
+      },
+      "flange": {
+       "ar": 0.8525,
+       "instances": 42
+      }
+     },
+     "by_visibility": {
+      "10%-50%": {
+       "ar": 0.007,
+       "instances": 10
+      },
+      "50%-90%": {
+       "ar": 0.4373,
+       "instances": 16
+      },
+      "90%-100%": {
+       "ar": 0.7449,
+       "instances": 146
+      }
+     }
+    }
+   }
+  },
+  "coordinates-depth-search": {
+   "inputs": "RGB-D",
+   "conditions": {
+    "clean": {
+     "instances": 172,
+     "ap": 0.8552,
+     "ap50": 0.9108,
+     "miou": 0.9128,
+     "ar": 0.8322,
+     "ar_vsd": 0.8326,
+     "ar_mssd": 0.8477,
+     "ar_mspd": 0.8163,
+     "add_10": 0.8779,
+     "latency_ms": {
+      "median": 697.8574,
+      "p95": 1974.3851
+     },
+     "ar_interval": [
+      0.7849,
+      0.8769
+     ],
+     "by_object": {
+      "bracket": {
+       "ar": 0.6816,
+       "instances": 43
+      },
+      "pin": {
+       "ar": 0.8874,
+       "instances": 47
+      },
+      "block": {
+       "ar": 0.8932,
+       "instances": 40
+      },
+      "flange": {
+       "ar": 0.8663,
+       "instances": 42
+      }
+     },
+     "by_visibility": {
+      "10%-50%": {
+       "ar": 0.2883,
+       "instances": 10
+      },
+      "50%-90%": {
+       "ar": 0.6025,
+       "instances": 16
+      },
+      "90%-100%": {
+       "ar": 0.8946,
+       "instances": 146
+      }
+     }
+    }
+   }
+  },
+  "colour-icp": {
+   "inputs": "RGB-D",
+   "conditions": {
+    "clean": {
+     "instances": 172,
+     "ap": 0.6229,
+     "ap50": 0.8874,
+     "miou": 0.8369,
+     "ar": 0.802,
+     "ar_vsd": 0.7745,
+     "ar_mssd": 0.85,
+     "ar_mspd": 0.7814,
+     "add_10": 0.8837,
+     "latency_ms": {
+      "median": 1920.9275,
+      "p95": 2799.7575
+     },
+     "ar_interval": [
+      0.7642,
+      0.8383
+     ],
+     "by_object": {
+      "bracket": {
+       "ar": 0.5888,
+       "instances": 43
+      },
+      "pin": {
+       "ar": 0.9065,
+       "instances": 47
+      },
+      "block": {
+       "ar": 0.8307,
+       "instances": 40
+      },
+      "flange": {
+       "ar": 0.876,
+       "instances": 42
+      }
+     },
+     "by_visibility": {
+      "10%-50%": {
+       "ar": 0.5097,
+       "instances": 10
+      },
+      "50%-90%": {
+       "ar": 0.6442,
+       "instances": 16
+      },
+      "90%-100%": {
+       "ar": 0.8393,
+       "instances": 146
+      }
+     }
+    }
+   }
+  }
+ }
+}

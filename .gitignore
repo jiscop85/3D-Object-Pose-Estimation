@@ -29,3 +29,6 @@ models/
 Thumbs.db
 .idea/
 .vscode/
+
+# Benchmark: C++ build
+benchmark/cpp/build/

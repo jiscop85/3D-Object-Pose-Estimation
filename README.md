@@ -12,6 +12,12 @@ FastAPI backend + React UI for **human keypoints** and **6-DoF object pose** fro
 
 > Not included yet: monocular 3D human lifting and model-free object pose (FoundationPose needs depth + a CAD mesh + CUDA). See the roadmap.
 
+## Benchmark
+
+[`benchmark/`](benchmark) evaluates detection, segmentation and 6D pose methods in a reproducible way: BOP and COCO metrics checked against the reference implementations, a C++ core, a PyTorch baseline against a classical method, and a regression check in CI.
+
+[![Scenes and estimated poses](benchmark/figures/examples.jpg)](benchmark)
+
 ## Quick start
 
 ```bash

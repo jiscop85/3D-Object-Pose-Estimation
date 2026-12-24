@@ -28,6 +28,24 @@ jobs:
       - run: ruff check .
       - run: pytest -q
 
+  benchmark:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: benchmark
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt matplotlib pycocotools onnx onnxscript onnxruntime pytest ruff
+      - run: ruff check .
+      - run: cmake -S cpp -B cpp/build && cmake --build cpp/build
+      - run: pytest -q
+      - name: Compare with the published scores
+        run: python -m posebench.evaluate check
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
