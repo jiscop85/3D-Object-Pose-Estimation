@@ -44,6 +44,34 @@ def test_splits_match_the_published_checksums():
     assert now["mean_rgb"] == pytest.approx(manifest["val"]["mean_rgb"], abs=.02)
 
 
+def test_changelog_of_the_data_fits_the_checksums_and_the_results():
+    manifest = json.loads((RESULTS / "manifest.json").read_text())
+    versions = json.loads((RESULTS / "data_versions.json").read_text())
+    assert ev.version_problems(manifest, versions) == []
+    for name in ("benchmark.json", "reference.json"):                      # published scores name their data
+        assert json.loads((RESULTS / name).read_text())["data_version"] == data.DATA_VERSION
+
+
+def test_changed_data_without_a_new_version_is_refused():
+    manifest = json.loads((RESULTS / "manifest.json").read_text())
+    versions = json.loads((RESULTS / "data_versions.json").read_text())
+    changed = {**manifest, "val": {**manifest["val"], "sha256": "0" * 64}}
+    assert any("val differs" in p for p in ev.version_problems(changed, versions))
+    splits = {**versions["versions"][-1]["splits"], "val": changed["val"]}
+    added = {"versions": versions["versions"] + [{"version": 2, "change": "new val scenes", "splits": splits}]}
+    assert ev.version_problems(changed, added, version=2) == []
+    assert ev.version_problems(changed, added) != []                     # the code must name the new version too
+    same = {"versions": versions["versions"] + [{**versions["versions"][-1], "version": 2}]}
+    assert "version 2 changes no split" in ev.version_problems(manifest, same, version=2)
+    silent = {"versions": [{**added["versions"][0], "change": ""}, added["versions"][1]]}
+    assert "version 1 says nothing about what changed" in ev.version_problems(changed, silent, version=2)
+
+
+def test_check_refuses_scores_from_other_data():
+    reference = json.loads((RESULTS / "reference.json").read_text())
+    assert ev.compare({**reference, "data_version": data.DATA_VERSION + 1}, reference)
+
+
 # ---------------------------------------------------------------- geometry
 def true_matches(i=0):
     s = data.load("val", i)

@@ -1,7 +1,8 @@
 """Synthetic RGB-D scenes with exact ground truth.
 
 A split is defined by its name, size and seed only. Images are generated, not stored; ``results/manifest.json`` holds a
-checksum of every split, so a changed renderer or a different platform cannot silently change the benchmark.
+checksum of every split, so a changed renderer or a different platform cannot silently change the benchmark. A change
+that is meant to alter the scenes gets a new ``DATA_VERSION`` and an entry in ``results/data_versions.json``.
 """
 import hashlib
 from dataclasses import dataclass
@@ -13,6 +14,7 @@ from .core import ZBuffer, render_depth
 from .objects import Camera, box, objects
 
 SPLITS = {"train": (12000, 1), "val": (100, 2), "test": (300, 3)}
+DATA_VERSION = 1                         # the latest entry of results/data_versions.json
 MIN_VISIBLE = 0.1                        # instances seen less than this are not evaluated, as in the BOP challenge
 CONDITIONS = ("clean", "noise", "blur", "dark", "depth-noise", "depth-holes")
 CAMERA = Camera()

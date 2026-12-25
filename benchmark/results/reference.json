@@ -4,6 +4,7 @@
  "scenes": 60,
  "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
  "python": "3.13.18",
+ "data_version": 1,
  "methods": {
   "coordinates-pnp": {
    "inputs": "RGB",

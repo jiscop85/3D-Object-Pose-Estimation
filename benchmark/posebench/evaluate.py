@@ -2,7 +2,8 @@
 
     python -m posebench.evaluate run            all methods, all conditions -> results/benchmark.json
     python -m posebench.evaluate check          a quick re-run, compared with the published numbers (used in CI)
-    python -m posebench.evaluate manifest       checksums of the data splits -> results/manifest.json
+    python -m posebench.evaluate manifest       checksums of the data splits -> results/manifest.json; refused when they
+                                                do not match the latest entry of results/data_versions.json
 """
 import argparse
 import json
@@ -14,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .dataset import CAMERA, CONDITIONS, SPLITS, checksum, degrade, degrade_depth, load
+from .dataset import CAMERA, CONDITIONS, DATA_VERSION, SPLITS, checksum, degrade, degrade_depth, load
 from .methods import METHODS, Network
 from .metrics import MISSED, average_precision, mask_iou, pose_errors, recalls
 from .objects import objects
@@ -86,7 +87,7 @@ def rounded(x):
 def run(count, names, conditions):
     scenes = lru_cache(maxsize=None)(load)
     out = {"label": f"{processor()}, {Network.runtime}", "split": "test", "scenes": count, "processor": processor(),
-           "python": platform.python_version(), "methods": {}}
+           "python": platform.python_version(), "data_version": DATA_VERSION, "methods": {}}
     for name in names:
         method = METHODS[name]()
         method(scenes("test", 0).rgb, scenes("test", 0).depth)             # warm up, not timed
@@ -106,8 +107,27 @@ def processor():
         return platform.processor()
 
 
+def version_problems(manifest, versions, version=DATA_VERSION):
+    """Why the changelog of the data does not fit the checksums; empty if it does. Each version must change at least
+    one split, and the latest one must be the version in the code and have the checksums of the manifest."""
+    problems, entries = [], versions["versions"]
+    if [v["version"] for v in entries] != list(range(1, len(entries) + 1)):
+        problems.append("versions must count up from 1")
+    problems += [f"version {v['version']} says nothing about what changed" for v in entries if not v.get("change")]
+    problems += [f"version {b['version']} changes no split" for a, b in zip(entries, entries[1:])
+                 if all(a["splits"].get(k, {}).get("sha256") == c["sha256"] for k, c in b["splits"].items())]
+    if not entries or entries[-1]["version"] != version:
+        return problems + [f"the code is at data version {version}, the changelog is not"]
+    problems += [f"{k} differs from data version {version}: add a version to data_versions.json"
+                 for k, c in manifest.items() if entries[-1]["splits"].get(k, {}).get("sha256") != c["sha256"]]
+    return problems
+
+
 def compare(new, reference, tolerance=TOLERANCE):
     """Scores that fell by more than the tolerance. Latency is shown but never fails: it depends on the machine."""
+    if reference.get("data_version") != new.get("data_version"):
+        return [f"the published scores are from data version {reference.get('data_version')}, "
+                f"this run is on version {new.get('data_version')}"]
     return [f"{name}/{condition}/{m}: {old[m]:.3f} -> {r[m]:.3f}"
             for name, method in new["methods"].items() for condition, r in method["conditions"].items()
             for old in [reference["methods"][name]["conditions"][condition]]
@@ -128,7 +148,11 @@ def main():
     def write(name, data):
         (a.out or RESULTS / name).write_text(json.dumps(data, indent=1) + "\n")
     if a.job == "manifest":
-        write("manifest.json", {"test": checksum("test"), "val": checksum("val"), "train": checksum("train", 500)})
+        manifest = {"test": checksum("test"), "val": checksum("val"), "train": checksum("train", 500)}
+        problems = version_problems(manifest, json.loads((RESULTS / "data_versions.json").read_text()))
+        if problems:
+            sys.exit("\n".join(["Manifest not written:", *problems]))
+        write("manifest.json", manifest)
     elif a.job == "run":
         full = run(a.scenes, a.methods, a.conditions)
         write("benchmark.json", full)
