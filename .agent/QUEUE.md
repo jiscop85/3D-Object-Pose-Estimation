@@ -7,11 +7,12 @@ Each step is one meaningful change with its test. No commits for the sake of a c
 - [x] C++ core, metrics checked against bop_toolkit and pycocotools, seeded data, network, classical baseline, dashboard, CI
 - [x] Search from several rotations where the rendered pose does not explain the depth: AR 0.70 -> 0.80 on `test`
 - [x] The bracket is still the weakest object; find out why: neither ambiguous views nor resolution, but the search (start translation). Fixed: bracket AR 0.570 -> 0.702 on `test`, all methods 0.801 -> 0.855
-- [ ] The remaining bracket misses (19 of 72 on `val`) are still search failures: better start rotations, e.g. from the network's coordinates, instead of more of them
+- [x] The remaining bracket misses (19 of 72 on `val`) are still search failures: 10 of the 160 start rotations now come from the network's matches. `val` AR 0.856 -> 0.887, missed brackets 20 -> 12; `test` AR 0.855 -> 0.873, bracket 0.702 -> 0.773 (branch `feat/network-starts`)
+- [ ] 11 brackets on `val` are still search failures, and parts less than half visible are still better found by the classical method (0.34 against 0.21 on `test`)
 - [x] BOP-format writer (`scene_gt.json`, `scene_camera.json`, results CSV), tested against `bop_toolkit`
 - [x] ONNX export of the network with equal outputs, and its latency as a second hardware/runtime target in the dashboard
 - [x] Depth degradation conditions (missing patches, stronger noise)
-- [ ] Data versioning: a changelog of split versions, checked together with the checksums
+- [x] Data versioning: `results/data_versions.json`, checked together with the checksums; published scores name their data version
 
 ## 2. ROS 2 pick-and-place in simulation (starts after 1; new repository only if the owner creates it)
 - [ ] C++ behaviour tree or state machine core without ROS dependency, with unit tests
