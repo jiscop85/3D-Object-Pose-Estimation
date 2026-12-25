@@ -2174,7 +2174,7 @@
    }
   ]
  },
- "after": {
+ "centred": {
   "summary": {
    "bracket": {
     "instances": 72,
@@ -4321,6 +4321,2140 @@
     "visible": 1.0,
     "pixels": 713,
     "error": 0.014
+   }
+  ]
+ },
+ "after": {
+  "summary": {
+   "bracket": {
+    "instances": 72,
+    "misses": 12,
+    "causes": {
+     "segmentation": 1,
+     "search": 11,
+     "sensor noise": 0,
+     "resolution": 0,
+     "ambiguous view": 0
+    },
+    "median_pixels": {
+     "hit": 706.0,
+     "miss": 239.5
+    }
+   },
+   "pin": {
+    "instances": 72,
+    "misses": 3,
+    "causes": {
+     "segmentation": 3,
+     "search": 0,
+     "sensor noise": 0,
+     "resolution": 0,
+     "ambiguous view": 0
+    },
+    "median_pixels": {
+     "hit": 736.0,
+     "miss": 273.0
+    }
+   },
+   "block": {
+    "instances": 76,
+    "misses": 4,
+    "causes": {
+     "segmentation": 4,
+     "search": 0,
+     "sensor noise": 0,
+     "resolution": 0,
+     "ambiguous view": 0
+    },
+    "median_pixels": {
+     "hit": 751.0,
+     "miss": 332.0
+    }
+   },
+   "flange": {
+    "instances": 70,
+    "misses": 2,
+    "causes": {
+     "segmentation": 2,
+     "search": 0,
+     "sensor noise": 0,
+     "resolution": 0,
+     "ambiguous view": 0
+    },
+    "median_pixels": {
+     "hit": 681.0,
+     "miss": 256.0
+    }
+   }
+  },
+  "instances": [
+   {
+    "scene": 0,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 330,
+    "error": 0.026
+   },
+   {
+    "scene": 0,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 672,
+    "error": 0.02
+   },
+   {
+    "scene": 1,
+    "object": "bracket",
+    "visible": 0.502,
+    "pixels": 509,
+    "error": 0.511,
+    "cause": "search",
+    "own_agreement": 0.694
+   },
+   {
+    "scene": 1,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1579,
+    "error": 0.022
+   },
+   {
+    "scene": 1,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 452,
+    "error": 0.026
+   },
+   {
+    "scene": 2,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 754,
+    "error": 0.021
+   },
+   {
+    "scene": 2,
+    "object": "flange",
+    "visible": 0.46,
+    "pixels": 425,
+    "error": 0.157,
+    "cause": "segmentation",
+    "own_agreement": 0.104
+   },
+   {
+    "scene": 2,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1710,
+    "error": 0.01
+   },
+   {
+    "scene": 2,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1331,
+    "error": 0.028
+   },
+   {
+    "scene": 3,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 636,
+    "error": 0.02
+   },
+   {
+    "scene": 3,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 679,
+    "error": 0.022
+   },
+   {
+    "scene": 3,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 699,
+    "error": 0.038
+   },
+   {
+    "scene": 4,
+    "object": "pin",
+    "visible": 0.992,
+    "pixels": 908,
+    "error": 0.023
+   },
+   {
+    "scene": 4,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1523,
+    "error": 0.007
+   },
+   {
+    "scene": 4,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 669,
+    "error": 0.021
+   },
+   {
+    "scene": 5,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 427,
+    "error": 0.026
+   },
+   {
+    "scene": 5,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 762,
+    "error": 0.021
+   },
+   {
+    "scene": 5,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 485,
+    "error": 0.041
+   },
+   {
+    "scene": 5,
+    "object": "pin",
+    "visible": 0.765,
+    "pixels": 368,
+    "error": 9.99,
+    "cause": "segmentation"
+   },
+   {
+    "scene": 6,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 257,
+    "error": 0.022
+   },
+   {
+    "scene": 6,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1369,
+    "error": 0.023
+   },
+   {
+    "scene": 6,
+    "object": "flange",
+    "visible": 0.661,
+    "pixels": 671,
+    "error": 0.026
+   },
+   {
+    "scene": 6,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1406,
+    "error": 0.081
+   },
+   {
+    "scene": 7,
+    "object": "flange",
+    "visible": 0.294,
+    "pixels": 87,
+    "error": 9.99,
+    "cause": "segmentation"
+   },
+   {
+    "scene": 7,
+    "object": "pin",
+    "visible": 0.964,
+    "pixels": 914,
+    "error": 0.022
+   },
+   {
+    "scene": 7,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1001,
+    "error": 0.01
+   },
+   {
+    "scene": 8,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 999,
+    "error": 0.011
+   },
+   {
+    "scene": 8,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 857,
+    "error": 0.022
+   },
+   {
+    "scene": 9,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1099,
+    "error": 0.021
+   },
+   {
+    "scene": 9,
+    "object": "flange",
+    "visible": 0.854,
+    "pixels": 387,
+    "error": 0.036
+   },
+   {
+    "scene": 9,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 619,
+    "error": 0.021
+   },
+   {
+    "scene": 10,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 700,
+    "error": 0.015
+   },
+   {
+    "scene": 10,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 451,
+    "error": 0.022
+   },
+   {
+    "scene": 11,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1119,
+    "error": 0.021
+   },
+   {
+    "scene": 11,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 423,
+    "error": 0.022
+   },
+   {
+    "scene": 12,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 933,
+    "error": 0.008
+   },
+   {
+    "scene": 12,
+    "object": "flange",
+    "visible": 0.656,
+    "pixels": 299,
+    "error": 0.031
+   },
+   {
+    "scene": 13,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 514,
+    "error": 0.021
+   },
+   {
+    "scene": 13,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 603,
+    "error": 0.021
+   },
+   {
+    "scene": 14,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 455,
+    "error": 0.01
+   },
+   {
+    "scene": 14,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 736,
+    "error": 0.022
+   },
+   {
+    "scene": 14,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 564,
+    "error": 0.021
+   },
+   {
+    "scene": 14,
+    "object": "flange",
+    "visible": 0.816,
+    "pixels": 324,
+    "error": 0.027
+   },
+   {
+    "scene": 15,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 397,
+    "error": 0.019
+   },
+   {
+    "scene": 15,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 317,
+    "error": 0.026
+   },
+   {
+    "scene": 16,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 852,
+    "error": 0.021
+   },
+   {
+    "scene": 16,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 655,
+    "error": 0.022
+   },
+   {
+    "scene": 16,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 383,
+    "error": 0.027
+   },
+   {
+    "scene": 16,
+    "object": "bracket",
+    "visible": 0.379,
+    "pixels": 141,
+    "error": 0.57,
+    "cause": "search",
+    "own_agreement": 0.344
+   },
+   {
+    "scene": 17,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 519,
+    "error": 0.022
+   },
+   {
+    "scene": 17,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 664,
+    "error": 0.02
+   },
+   {
+    "scene": 17,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 232,
+    "error": 0.021
+   },
+   {
+    "scene": 17,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1023,
+    "error": 0.026
+   },
+   {
+    "scene": 18,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 799,
+    "error": 0.026
+   },
+   {
+    "scene": 18,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 346,
+    "error": 0.028
+   },
+   {
+    "scene": 18,
+    "object": "block",
+    "visible": 0.838,
+    "pixels": 775,
+    "error": 0.022
+   },
+   {
+    "scene": 19,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 502,
+    "error": 0.012
+   },
+   {
+    "scene": 19,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1505,
+    "error": 0.02
+   },
+   {
+    "scene": 19,
+    "object": "pin",
+    "visible": 0.821,
+    "pixels": 381,
+    "error": 0.022
+   },
+   {
+    "scene": 20,
+    "object": "pin",
+    "visible": 0.967,
+    "pixels": 521,
+    "error": 0.023
+   },
+   {
+    "scene": 20,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 844,
+    "error": 0.016
+   },
+   {
+    "scene": 20,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 361,
+    "error": 0.026
+   },
+   {
+    "scene": 20,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 787,
+    "error": 0.02
+   },
+   {
+    "scene": 21,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 809,
+    "error": 0.021
+   },
+   {
+    "scene": 21,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1202,
+    "error": 0.023
+   },
+   {
+    "scene": 21,
+    "object": "bracket",
+    "visible": 0.936,
+    "pixels": 277,
+    "error": 0.011
+   },
+   {
+    "scene": 21,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 569,
+    "error": 0.026
+   },
+   {
+    "scene": 22,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 446,
+    "error": 0.014
+   },
+   {
+    "scene": 22,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 563,
+    "error": 0.023
+   },
+   {
+    "scene": 22,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1268,
+    "error": 0.022
+   },
+   {
+    "scene": 23,
+    "object": "block",
+    "visible": 0.876,
+    "pixels": 382,
+    "error": 0.027
+   },
+   {
+    "scene": 23,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1205,
+    "error": 0.027
+   },
+   {
+    "scene": 23,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 395,
+    "error": 0.013
+   },
+   {
+    "scene": 24,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 436,
+    "error": 0.021
+   },
+   {
+    "scene": 24,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 439,
+    "error": 0.022
+   },
+   {
+    "scene": 24,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1015,
+    "error": 0.028
+   },
+   {
+    "scene": 25,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 834,
+    "error": 0.016
+   },
+   {
+    "scene": 25,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1401,
+    "error": 0.021
+   },
+   {
+    "scene": 25,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1780,
+    "error": 0.024
+   },
+   {
+    "scene": 25,
+    "object": "block",
+    "visible": 0.162,
+    "pixels": 92,
+    "error": 9.99,
+    "cause": "segmentation"
+   },
+   {
+    "scene": 26,
+    "object": "pin",
+    "visible": 0.995,
+    "pixels": 751,
+    "error": 0.023
+   },
+   {
+    "scene": 26,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 908,
+    "error": 0.007
+   },
+   {
+    "scene": 26,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 715,
+    "error": 0.026
+   },
+   {
+    "scene": 27,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 403,
+    "error": 0.026
+   },
+   {
+    "scene": 27,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 403,
+    "error": 0.022
+   },
+   {
+    "scene": 27,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 496,
+    "error": 0.025
+   },
+   {
+    "scene": 28,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 479,
+    "error": 0.043
+   },
+   {
+    "scene": 28,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 328,
+    "error": 0.027
+   },
+   {
+    "scene": 29,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1698,
+    "error": 0.012
+   },
+   {
+    "scene": 29,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 697,
+    "error": 0.026
+   },
+   {
+    "scene": 29,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 485,
+    "error": 0.008
+   },
+   {
+    "scene": 30,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1000,
+    "error": 0.021
+   },
+   {
+    "scene": 30,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 406,
+    "error": 0.022
+   },
+   {
+    "scene": 31,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1118,
+    "error": 0.022
+   },
+   {
+    "scene": 31,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 963,
+    "error": 0.026
+   },
+   {
+    "scene": 32,
+    "object": "block",
+    "visible": 0.986,
+    "pixels": 549,
+    "error": 0.021
+   },
+   {
+    "scene": 32,
+    "object": "pin",
+    "visible": 0.736,
+    "pixels": 447,
+    "error": 0.035
+   },
+   {
+    "scene": 32,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1186,
+    "error": 0.026
+   },
+   {
+    "scene": 32,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1192,
+    "error": 0.008
+   },
+   {
+    "scene": 33,
+    "object": "bracket",
+    "visible": 0.69,
+    "pixels": 189,
+    "error": 0.484,
+    "cause": "search",
+    "own_agreement": 0.482
+   },
+   {
+    "scene": 33,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 567,
+    "error": 0.022
+   },
+   {
+    "scene": 33,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1139,
+    "error": 0.027
+   },
+   {
+    "scene": 34,
+    "object": "bracket",
+    "visible": 0.34,
+    "pixels": 206,
+    "error": 2.083,
+    "cause": "segmentation",
+    "own_agreement": 0.525
+   },
+   {
+    "scene": 34,
+    "object": "flange",
+    "visible": 0.81,
+    "pixels": 620,
+    "error": 0.026
+   },
+   {
+    "scene": 34,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 649,
+    "error": 0.02
+   },
+   {
+    "scene": 35,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 360,
+    "error": 0.026
+   },
+   {
+    "scene": 35,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 755,
+    "error": 0.027
+   },
+   {
+    "scene": 36,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1035,
+    "error": 0.007
+   },
+   {
+    "scene": 36,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 500,
+    "error": 0.022
+   },
+   {
+    "scene": 37,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 455,
+    "error": 0.004
+   },
+   {
+    "scene": 37,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 879,
+    "error": 0.02
+   },
+   {
+    "scene": 37,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 801,
+    "error": 0.054
+   },
+   {
+    "scene": 38,
+    "object": "flange",
+    "visible": 0.585,
+    "pixels": 326,
+    "error": 0.008
+   },
+   {
+    "scene": 38,
+    "object": "pin",
+    "visible": 0.815,
+    "pixels": 424,
+    "error": 0.035
+   },
+   {
+    "scene": 38,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1198,
+    "error": 0.016
+   },
+   {
+    "scene": 38,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 415,
+    "error": 2.396,
+    "cause": "segmentation",
+    "own_agreement": 0.631
+   },
+   {
+    "scene": 39,
+    "object": "block",
+    "visible": 0.825,
+    "pixels": 1299,
+    "error": 0.01
+   },
+   {
+    "scene": 39,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 436,
+    "error": 0.027
+   },
+   {
+    "scene": 39,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1640,
+    "error": 0.022
+   },
+   {
+    "scene": 39,
+    "object": "bracket",
+    "visible": 0.249,
+    "pixels": 159,
+    "error": 0.555,
+    "cause": "search",
+    "own_agreement": 0.32
+   },
+   {
+    "scene": 40,
+    "object": "bracket",
+    "visible": 0.83,
+    "pixels": 425,
+    "error": 0.023
+   },
+   {
+    "scene": 40,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1308,
+    "error": 0.026
+   },
+   {
+    "scene": 40,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 762,
+    "error": 0.004
+   },
+   {
+    "scene": 41,
+    "object": "block",
+    "visible": 0.878,
+    "pixels": 538,
+    "error": 0.023
+   },
+   {
+    "scene": 41,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 308,
+    "error": 0.026
+   },
+   {
+    "scene": 41,
+    "object": "bracket",
+    "visible": 0.966,
+    "pixels": 311,
+    "error": 0.009
+   },
+   {
+    "scene": 41,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1430,
+    "error": 0.023
+   },
+   {
+    "scene": 42,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 889,
+    "error": 0.021
+   },
+   {
+    "scene": 42,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 580,
+    "error": 0.022
+   },
+   {
+    "scene": 43,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 448,
+    "error": 0.025
+   },
+   {
+    "scene": 43,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1288,
+    "error": 0.054
+   },
+   {
+    "scene": 43,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 667,
+    "error": 0.021
+   },
+   {
+    "scene": 43,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 580,
+    "error": 0.022
+   },
+   {
+    "scene": 44,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1592,
+    "error": 0.015
+   },
+   {
+    "scene": 44,
+    "object": "pin",
+    "visible": 0.888,
+    "pixels": 978,
+    "error": 0.022
+   },
+   {
+    "scene": 44,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 321,
+    "error": 0.029
+   },
+   {
+    "scene": 45,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 869,
+    "error": 0.01
+   },
+   {
+    "scene": 45,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 729,
+    "error": 0.027
+   },
+   {
+    "scene": 46,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 771,
+    "error": 0.02
+   },
+   {
+    "scene": 46,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 681,
+    "error": 0.021
+   },
+   {
+    "scene": 46,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 401,
+    "error": 0.041
+   },
+   {
+    "scene": 47,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 732,
+    "error": 0.04
+   },
+   {
+    "scene": 47,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 248,
+    "error": 0.024
+   },
+   {
+    "scene": 47,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 579,
+    "error": 0.021
+   },
+   {
+    "scene": 47,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 515,
+    "error": 0.026
+   },
+   {
+    "scene": 48,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1173,
+    "error": 0.018
+   },
+   {
+    "scene": 48,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1022,
+    "error": 0.026
+   },
+   {
+    "scene": 48,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 399,
+    "error": 0.015
+   },
+   {
+    "scene": 49,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1100,
+    "error": 0.026
+   },
+   {
+    "scene": 49,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 564,
+    "error": 0.076
+   },
+   {
+    "scene": 50,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1121,
+    "error": 0.023
+   },
+   {
+    "scene": 50,
+    "object": "bracket",
+    "visible": 0.873,
+    "pixels": 584,
+    "error": 0.017
+   },
+   {
+    "scene": 50,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1209,
+    "error": 0.026
+   },
+   {
+    "scene": 51,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1197,
+    "error": 0.005
+   },
+   {
+    "scene": 51,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1074,
+    "error": 0.022
+   },
+   {
+    "scene": 51,
+    "object": "block",
+    "visible": 0.454,
+    "pixels": 232,
+    "error": 0.079
+   },
+   {
+    "scene": 52,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 722,
+    "error": 0.02
+   },
+   {
+    "scene": 52,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1258,
+    "error": 0.021
+   },
+   {
+    "scene": 53,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 886,
+    "error": 0.027
+   },
+   {
+    "scene": 53,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 445,
+    "error": 0.021
+   },
+   {
+    "scene": 53,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 998,
+    "error": 0.023
+   },
+   {
+    "scene": 54,
+    "object": "bracket",
+    "visible": 0.646,
+    "pixels": 298,
+    "error": 0.115,
+    "cause": "search",
+    "own_agreement": 0.399
+   },
+   {
+    "scene": 54,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1228,
+    "error": 0.022
+   },
+   {
+    "scene": 55,
+    "object": "flange",
+    "visible": 0.945,
+    "pixels": 443,
+    "error": 0.026
+   },
+   {
+    "scene": 55,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 460,
+    "error": 0.021
+   },
+   {
+    "scene": 55,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 632,
+    "error": 0.004
+   },
+   {
+    "scene": 55,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 761,
+    "error": 0.092
+   },
+   {
+    "scene": 56,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1518,
+    "error": 0.026
+   },
+   {
+    "scene": 56,
+    "object": "pin",
+    "visible": 0.314,
+    "pixels": 240,
+    "error": 0.237,
+    "cause": "segmentation",
+    "own_agreement": 0.18
+   },
+   {
+    "scene": 56,
+    "object": "block",
+    "visible": 0.999,
+    "pixels": 1314,
+    "error": 0.021
+   },
+   {
+    "scene": 57,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 925,
+    "error": 0.015
+   },
+   {
+    "scene": 57,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 696,
+    "error": 0.021
+   },
+   {
+    "scene": 57,
+    "object": "flange",
+    "visible": 0.848,
+    "pixels": 529,
+    "error": 0.026
+   },
+   {
+    "scene": 57,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 452,
+    "error": 0.022
+   },
+   {
+    "scene": 58,
+    "object": "pin",
+    "visible": 0.977,
+    "pixels": 429,
+    "error": 0.021
+   },
+   {
+    "scene": 58,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 354,
+    "error": 0.8,
+    "cause": "segmentation",
+    "own_agreement": 0.542
+   },
+   {
+    "scene": 58,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 397,
+    "error": 0.005
+   },
+   {
+    "scene": 59,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 388,
+    "error": 0.008
+   },
+   {
+    "scene": 59,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 590,
+    "error": 0.022
+   },
+   {
+    "scene": 59,
+    "object": "bracket",
+    "visible": 0.982,
+    "pixels": 389,
+    "error": 0.007
+   },
+   {
+    "scene": 60,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 820,
+    "error": 0.015
+   },
+   {
+    "scene": 60,
+    "object": "block",
+    "visible": 0.362,
+    "pixels": 341,
+    "error": 0.033
+   },
+   {
+    "scene": 60,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1910,
+    "error": 0.028
+   },
+   {
+    "scene": 61,
+    "object": "flange",
+    "visible": 0.998,
+    "pixels": 651,
+    "error": 0.026
+   },
+   {
+    "scene": 61,
+    "object": "block",
+    "visible": 0.874,
+    "pixels": 459,
+    "error": 0.022
+   },
+   {
+    "scene": 62,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1483,
+    "error": 0.022
+   },
+   {
+    "scene": 62,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 532,
+    "error": 0.025
+   },
+   {
+    "scene": 62,
+    "object": "bracket",
+    "visible": 0.624,
+    "pixels": 584,
+    "error": 0.068
+   },
+   {
+    "scene": 62,
+    "object": "flange",
+    "visible": 0.981,
+    "pixels": 514,
+    "error": 0.026
+   },
+   {
+    "scene": 63,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1000,
+    "error": 0.022
+   },
+   {
+    "scene": 63,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 756,
+    "error": 0.021
+   },
+   {
+    "scene": 64,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 767,
+    "error": 0.019
+   },
+   {
+    "scene": 64,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 339,
+    "error": 0.014
+   },
+   {
+    "scene": 64,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 939,
+    "error": 0.027
+   },
+   {
+    "scene": 64,
+    "object": "pin",
+    "visible": 0.813,
+    "pixels": 404,
+    "error": 0.022
+   },
+   {
+    "scene": 65,
+    "object": "pin",
+    "visible": 0.855,
+    "pixels": 435,
+    "error": 0.031
+   },
+   {
+    "scene": 65,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 682,
+    "error": 0.066
+   },
+   {
+    "scene": 65,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1477,
+    "error": 0.021
+   },
+   {
+    "scene": 65,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1084,
+    "error": 0.026
+   },
+   {
+    "scene": 66,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 758,
+    "error": 0.004
+   },
+   {
+    "scene": 66,
+    "object": "pin",
+    "visible": 0.585,
+    "pixels": 322,
+    "error": 0.033
+   },
+   {
+    "scene": 66,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1303,
+    "error": 0.02
+   },
+   {
+    "scene": 66,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 468,
+    "error": 0.026
+   },
+   {
+    "scene": 67,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1226,
+    "error": 0.025
+   },
+   {
+    "scene": 67,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1871,
+    "error": 0.012
+   },
+   {
+    "scene": 68,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 411,
+    "error": 0.022
+   },
+   {
+    "scene": 68,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 468,
+    "error": 0.008
+   },
+   {
+    "scene": 68,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 870,
+    "error": 0.027
+   },
+   {
+    "scene": 69,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1243,
+    "error": 0.005
+   },
+   {
+    "scene": 69,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 419,
+    "error": 0.029
+   },
+   {
+    "scene": 69,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1112,
+    "error": 0.021
+   },
+   {
+    "scene": 70,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 377,
+    "error": 0.025
+   },
+   {
+    "scene": 70,
+    "object": "bracket",
+    "visible": 0.252,
+    "pixels": 80,
+    "error": 0.116,
+    "cause": "search",
+    "own_agreement": 0.509
+   },
+   {
+    "scene": 71,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1087,
+    "error": 0.027
+   },
+   {
+    "scene": 71,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1159,
+    "error": 0.007
+   },
+   {
+    "scene": 71,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1721,
+    "error": 0.02
+   },
+   {
+    "scene": 72,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 570,
+    "error": 0.022
+   },
+   {
+    "scene": 72,
+    "object": "block",
+    "visible": 0.603,
+    "pixels": 310,
+    "error": 0.181,
+    "cause": "segmentation",
+    "own_agreement": 0.127
+   },
+   {
+    "scene": 72,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 691,
+    "error": 0.026
+   },
+   {
+    "scene": 72,
+    "object": "bracket",
+    "visible": 0.339,
+    "pixels": 137,
+    "error": 0.601,
+    "cause": "search",
+    "own_agreement": 0.33
+   },
+   {
+    "scene": 73,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 797,
+    "error": 0.026
+   },
+   {
+    "scene": 73,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 810,
+    "error": 0.021
+   },
+   {
+    "scene": 73,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 940,
+    "error": 0.031
+   },
+   {
+    "scene": 73,
+    "object": "block",
+    "visible": 0.723,
+    "pixels": 528,
+    "error": 0.016
+   },
+   {
+    "scene": 74,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1109,
+    "error": 0.007
+   },
+   {
+    "scene": 74,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1001,
+    "error": 0.017
+   },
+   {
+    "scene": 75,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 754,
+    "error": 0.021
+   },
+   {
+    "scene": 75,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1480,
+    "error": 0.026
+   },
+   {
+    "scene": 76,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1420,
+    "error": 0.018
+   },
+   {
+    "scene": 76,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1184,
+    "error": 0.02
+   },
+   {
+    "scene": 77,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 954,
+    "error": 0.017
+   },
+   {
+    "scene": 77,
+    "object": "pin",
+    "visible": 0.971,
+    "pixels": 335,
+    "error": 0.023
+   },
+   {
+    "scene": 77,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 726,
+    "error": 0.03
+   },
+   {
+    "scene": 78,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1059,
+    "error": 0.008
+   },
+   {
+    "scene": 78,
+    "object": "flange",
+    "visible": 0.987,
+    "pixels": 443,
+    "error": 0.027
+   },
+   {
+    "scene": 78,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 696,
+    "error": 0.021
+   },
+   {
+    "scene": 78,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 505,
+    "error": 0.01
+   },
+   {
+    "scene": 79,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 528,
+    "error": 0.021
+   },
+   {
+    "scene": 79,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1282,
+    "error": 0.026
+   },
+   {
+    "scene": 79,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 410,
+    "error": 0.021
+   },
+   {
+    "scene": 80,
+    "object": "pin",
+    "visible": 0.642,
+    "pixels": 273,
+    "error": 9.99,
+    "cause": "segmentation"
+   },
+   {
+    "scene": 80,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 861,
+    "error": 0.02
+   },
+   {
+    "scene": 81,
+    "object": "flange",
+    "visible": 0.981,
+    "pixels": 517,
+    "error": 0.027
+   },
+   {
+    "scene": 81,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1127,
+    "error": 0.021
+   },
+   {
+    "scene": 81,
+    "object": "bracket",
+    "visible": 0.802,
+    "pixels": 408,
+    "error": 0.029
+   },
+   {
+    "scene": 81,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1016,
+    "error": 0.02
+   },
+   {
+    "scene": 82,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 748,
+    "error": 0.003
+   },
+   {
+    "scene": 82,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 356,
+    "error": 0.011
+   },
+   {
+    "scene": 83,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 625,
+    "error": 0.02
+   },
+   {
+    "scene": 83,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 674,
+    "error": 0.401,
+    "cause": "search",
+    "own_agreement": 0.455
+   },
+   {
+    "scene": 83,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1079,
+    "error": 0.022
+   },
+   {
+    "scene": 84,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 757,
+    "error": 0.026
+   },
+   {
+    "scene": 84,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 589,
+    "error": 0.024
+   },
+   {
+    "scene": 84,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 447,
+    "error": 0.006
+   },
+   {
+    "scene": 85,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 830,
+    "error": 0.022
+   },
+   {
+    "scene": 86,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 339,
+    "error": 0.026
+   },
+   {
+    "scene": 86,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1037,
+    "error": 0.007
+   },
+   {
+    "scene": 87,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1308,
+    "error": 0.026
+   },
+   {
+    "scene": 87,
+    "object": "block",
+    "visible": 0.956,
+    "pixels": 1053,
+    "error": 0.022
+   },
+   {
+    "scene": 88,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1052,
+    "error": 0.019
+   },
+   {
+    "scene": 88,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1678,
+    "error": 0.022
+   },
+   {
+    "scene": 89,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 792,
+    "error": 0.026
+   },
+   {
+    "scene": 89,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1607,
+    "error": 0.022
+   },
+   {
+    "scene": 90,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 820,
+    "error": 0.028
+   },
+   {
+    "scene": 90,
+    "object": "flange",
+    "visible": 0.995,
+    "pixels": 400,
+    "error": 0.027
+   },
+   {
+    "scene": 90,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1299,
+    "error": 0.024
+   },
+   {
+    "scene": 91,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 671,
+    "error": 0.012
+   },
+   {
+    "scene": 91,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1070,
+    "error": 0.021
+   },
+   {
+    "scene": 92,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1525,
+    "error": 0.023
+   },
+   {
+    "scene": 92,
+    "object": "bracket",
+    "visible": 0.472,
+    "pixels": 273,
+    "error": 0.617,
+    "cause": "search",
+    "own_agreement": 0.409
+   },
+   {
+    "scene": 93,
+    "object": "pin",
+    "visible": 0.461,
+    "pixels": 286,
+    "error": 0.023
+   },
+   {
+    "scene": 93,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 650,
+    "error": 0.021
+   },
+   {
+    "scene": 93,
+    "object": "flange",
+    "visible": 0.643,
+    "pixels": 290,
+    "error": 0.028
+   },
+   {
+    "scene": 93,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 666,
+    "error": 0.561,
+    "cause": "search",
+    "own_agreement": 0.563
+   },
+   {
+    "scene": 94,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 1043,
+    "error": 0.513,
+    "cause": "search",
+    "own_agreement": 0.877
+   },
+   {
+    "scene": 94,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 744,
+    "error": 0.026
+   },
+   {
+    "scene": 94,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 387,
+    "error": 0.024
+   },
+   {
+    "scene": 95,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1713,
+    "error": 0.011
+   },
+   {
+    "scene": 95,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 336,
+    "error": 0.027
+   },
+   {
+    "scene": 96,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 331,
+    "error": 0.022
+   },
+   {
+    "scene": 96,
+    "object": "pin",
+    "visible": 1.0,
+    "pixels": 1120,
+    "error": 0.021
+   },
+   {
+    "scene": 96,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1435,
+    "error": 0.026
+   },
+   {
+    "scene": 96,
+    "object": "block",
+    "visible": 0.969,
+    "pixels": 374,
+    "error": 0.032
+   },
+   {
+    "scene": 97,
+    "object": "block",
+    "visible": 1.0,
+    "pixels": 1083,
+    "error": 0.021
+   },
+   {
+    "scene": 97,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 475,
+    "error": 0.023
+   },
+   {
+    "scene": 98,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 748,
+    "error": 0.026
+   },
+   {
+    "scene": 98,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 897,
+    "error": 0.03
+   },
+   {
+    "scene": 99,
+    "object": "block",
+    "visible": 0.414,
+    "pixels": 155,
+    "error": 0.091
+   },
+   {
+    "scene": 99,
+    "object": "flange",
+    "visible": 1.0,
+    "pixels": 1530,
+    "error": 0.026
+   },
+   {
+    "scene": 99,
+    "object": "bracket",
+    "visible": 1.0,
+    "pixels": 713,
+    "error": 0.008
    }
   ]
  }
