@@ -186,6 +186,20 @@ def test_search_repairs_poses_that_do_not_explain_the_depth():
     assert total["coordinates-depth-search"] > total["coordinates-depth-icp"] + .05
 
 
+def test_looser_masks_only_extend_the_strict_mask():
+    from posebench.methods import grow, object_labels
+    p = np.zeros((5, 1, 6))                                            # five classes, background first; one row
+    p[0, 0], p[1, 0] = [.2, .9, .6, .2, .6, .6], [.8, .1, .4, .8, .4, .4]
+    assert object_labels(p).ravel().tolist() == [1, 0, 0, 1, 0, 0]          # the most likely class
+    loose = object_labels(p, .3) == 1
+    assert loose.ravel().tolist() == [True, False, True, True, True, True]
+    assert (object_labels(p, .5) == object_labels(p)).all()
+    seed = object_labels(p) == 1
+    seed[0, 0] = False                                                 # the strict mask: only pixel 3
+    assert grow(seed, loose).ravel().tolist() == [False, False, True, True, True, True]
+    assert grow(np.zeros_like(seed), loose).sum() == 0                  # nothing to grow from
+
+
 def test_onnx_and_torch_give_the_same_answer(tmp_path):
     pytest.importorskip("onnxruntime")
     pytest.importorskip("onnxscript")

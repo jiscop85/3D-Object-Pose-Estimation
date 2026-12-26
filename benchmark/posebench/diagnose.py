@@ -5,6 +5,7 @@
                                             -> results/search_ablation.json
     python -m posebench.diagnose starts     start rotations from the network instead of random ones
                                             -> results/start_ablation.json
+    python -m posebench.diagnose masks      which pixels the network's masks take in -> results/mask_ablation.json
 
 A miss is an instance whose estimated pose is 10 % of the object diameter or more away from the truth (ADD, or ADD-S
 for symmetric objects). The estimate and the true pose are both rendered and compared with the depth image, first with
@@ -157,9 +158,35 @@ def start_ablation(count=100, settings=STARTS):
     return out
 
 
+FOREGROUND = ((None, False), (.4, False), (.3, False), (.2, False), (.1, False), (.3, True), (.2, True), (.1, True))
+
+
+def mask_ablation(count=100, settings=FOREGROUND):
+    """``coordinates-depth-search`` with masks from the most likely class (None) or from pixels whose background
+    probability is below 1 - foreground, either alone or grown from the mask of the most likely class, on the
+    validation split. This is where ``Network.foreground`` and ``Network.grown`` were chosen."""
+    from . import methods
+    from .evaluate import evaluate
+    keep, out = (methods.Network.foreground, methods.Network.grown), []
+    try:
+        for foreground, grown in settings:
+            methods.Network.foreground, methods.Network.grown = foreground, grown
+            r = evaluate(methods.CoordinatesDepthSearch(), "clean", count, split="val")
+            out.append({"foreground": foreground, "grown": grown, "ap": round(r["ap"], 3), "miou": round(r["miou"], 3),
+                        "ar": round(r["ar"], 3), "add_10": round(r["add_10"], 3),
+                        "by_visibility": {k: round(v["ar"], 3) for k, v in r["by_visibility"].items()},
+                        "instances": {k: v["instances"] for k, v in r["by_visibility"].items()},
+                        "bracket_ar": round(r["by_object"]["bracket"]["ar"], 3),
+                        "median_ms": round(r["latency_ms"]["median"])})
+            print(out[-1], flush=True)
+    finally:
+        methods.Network.foreground, methods.Network.grown = keep
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("job", nargs="?", choices=["causes", "ablation", "starts"], default="causes")
+    ap.add_argument("job", nargs="?", choices=["causes", "ablation", "starts", "masks"], default="causes")
     ap.add_argument("--method", default="coordinates-depth-search", choices=list(METHODS))
     ap.add_argument("--scenes", type=int, default=100)
     ap.add_argument("--out")
@@ -172,6 +199,9 @@ def main():
             f.write("\n")
     if a.job == "ablation":
         write("search_ablation.json", {"split": "val", "scenes": a.scenes, "runs": ablation(a.scenes)})
+        return
+    if a.job == "masks":
+        write("mask_ablation.json", {"split": "val", "scenes": a.scenes, "runs": mask_ablation(a.scenes)})
         return
     if a.job == "starts":
         write("start_ablation.json", {"split": "val", "scenes": a.scenes, "runs": start_ablation(a.scenes)})

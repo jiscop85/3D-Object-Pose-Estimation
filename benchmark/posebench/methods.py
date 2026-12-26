@@ -45,6 +45,8 @@ def largest_part(mask):
 class Network:
     """Shared by the learned methods: segmentation, detection and object coordinates from one forward pass."""
     runtime = "torch"                        # or "onnx"
+    foreground = .2                          # None: the most likely class of each pixel; see ``object_labels``
+    grown = True                             # the looser pixels only where they touch the strict mask
 
     def __init__(self):
         from .runtime import RUNTIMES
@@ -52,11 +54,29 @@ class Network:
 
     def segments(self, rgb):
         p, coordinates = self.net(rgb)
-        labels = p.argmax(0)
+        strict = p.argmax(0)
+        labels = object_labels(p, self.foreground)
         for k, mesh in enumerate(objects(), 1):
-            mask = largest_part(labels == k)
+            mask = grow(largest_part(strict == k), labels == k) if self.grown else largest_part(labels == k)
             if mask.sum() >= MIN_PIXELS:
                 yield Estimate(k, float(p[k][mask].mean()), mask, box_of(mask)), mesh, coordinates[mask] * mesh.extent
+
+
+def object_labels(p, foreground=None):
+    """Class of each pixel from the class probabilities (background first). With ``foreground`` a pixel belongs to its
+    most likely object as soon as the background has a probability below 1 - foreground. The network is least sure
+    on parts that are mostly hidden, and with the most likely class it calls much of them background."""
+    if foreground is None:
+        return p.argmax(0)
+    return np.where(p[0] < 1 - foreground, 1 + p[1:].argmax(0), 0)
+
+
+def grow(seed, loose):
+    """The seed together with every connected part of ``loose`` that touches it, as in hysteresis thresholding: the
+    looser pixels can extend a mask but cannot start one somewhere else."""
+    n, parts = cv2.connectedComponents(loose.astype(np.uint8), connectivity=8)
+    touching = np.unique(parts[seed & loose])
+    return seed | np.isin(parts, touching[touching > 0])
 
 
 @register("coordinates-pnp", inputs="RGB")
