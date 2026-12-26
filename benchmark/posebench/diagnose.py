@@ -208,17 +208,19 @@ def main():
         return
     from . import methods
     result = {"method": a.method, "split": "val", "scenes": a.scenes}
-    cls = methods.CoordinatesDepthSearch
-    keep = methods.CENTRED_STARTS, cls.starts, cls.guided
-    # the search as it was first, with the visible centre as start translation, and now also with network starts
-    for label, setting in (("before", (False, 40, 0)), ("centred", (True, 160, 0)), ("after", keep)):
-        methods.CENTRED_STARTS, cls.starts, cls.guided = setting
+    cls, net = methods.CoordinatesDepthSearch, methods.Network
+    keep = methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown
+    # the search as it was first, with the visible centre as start translation, with network starts, and now also
+    # with the grown masks
+    for label, setting in (("before", (False, 40, 0, None, False)), ("centred", (True, 160, 0, None, False)),
+                           ("starts", (True, 160, cls.guided, None, False)), ("after", keep)):
+        methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown = setting
         rows = diagnose(METHODS[a.method](), a.scenes)
         result[label] = {"summary": summary(rows), "instances": rows}
         for name, s in result[label]["summary"].items():
             print(f"{label:7} {name:8} {s['misses']:3}/{s['instances']:3} missed  " +
                   "  ".join(f"{c} {n}" for c, n in s["causes"].items()), flush=True)
-    methods.CENTRED_STARTS, cls.starts, cls.guided = keep
+    methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown = keep
     write("diagnosis.json", result)
 
 
