@@ -12,7 +12,7 @@ import numpy as np
 
 from .core import render_depth
 from .dataset import CAMERA, box_of, random_rotation
-from .geometry import depth_agreement, icp, pnp, ransac_rigid
+from .geometry import depth_agreement, icp, pnp, ransac_rigid, rigid
 from .objects import objects
 
 METHODS = {}
@@ -45,6 +45,8 @@ def largest_part(mask):
 class Network:
     """Shared by the learned methods: segmentation, detection and object coordinates from one forward pass."""
     runtime = "torch"                        # or "onnx"
+    foreground = .2                          # None: the most likely class of each pixel; see ``object_labels``
+    grown = True                             # the looser pixels only where they touch the strict mask
 
     def __init__(self):
         from .runtime import RUNTIMES
@@ -52,11 +54,29 @@ class Network:
 
     def segments(self, rgb):
         p, coordinates = self.net(rgb)
-        labels = p.argmax(0)
+        strict = p.argmax(0)
+        labels = object_labels(p, self.foreground)
         for k, mesh in enumerate(objects(), 1):
-            mask = largest_part(labels == k)
+            mask = grow(largest_part(strict == k), labels == k) if self.grown else largest_part(labels == k)
             if mask.sum() >= MIN_PIXELS:
                 yield Estimate(k, float(p[k][mask].mean()), mask, box_of(mask)), mesh, coordinates[mask] * mesh.extent
+
+
+def object_labels(p, foreground=None):
+    """Class of each pixel from the class probabilities (background first). With ``foreground`` a pixel belongs to its
+    most likely object as soon as the background has a probability below 1 - foreground. The network is least sure
+    on parts that are mostly hidden, and with the most likely class it calls much of them background."""
+    if foreground is None:
+        return p.argmax(0)
+    return np.where(p[0] < 1 - foreground, 1 + p[1:].argmax(0), 0)
+
+
+def grow(seed, loose):
+    """The seed together with every connected part of ``loose`` that touches it, as in hysteresis thresholding: the
+    looser pixels can extend a mask but cannot start one somewhere else."""
+    n, parts = cv2.connectedComponents(loose.astype(np.uint8), connectivity=8)
+    touching = np.unique(parts[seed & loose])
+    return seed | np.isin(parts, touching[touching > 0])
 
 
 @register("coordinates-pnp", inputs="RGB")
@@ -104,6 +124,8 @@ class CoordinatesDepthSearch(Network):
     """Checks its own result. The pose from the network is rendered and compared with the depth image; if they do not
     agree well enough, ICP is repeated from other rotations and the pose that explains the depth best is kept."""
     accept, starts = .75, 160
+    guided = 10                            # rotations taken from the network (see ``guesses``); the rest are random
+    turned = False                         # also each of them turned by half a turn: nearer starts, but no better AR
 
     def __init__(self):
         super().__init__()
@@ -121,13 +143,45 @@ class CoordinatesDepthSearch(Network):
             scores = [depth_agreement(mesh, CAMERA, depth, e.mask, *p) for p in poses]
             if read.sum() >= MIN_PIXELS and max(scores, default=0) < self.accept:
                 near = np.linalg.norm(observed - np.median(observed, 0), axis=1) < mesh.diameter
-                more = search(mesh, observed[near], depth, e.mask, self.rotations)
+                starts = guesses(points[read], observed, np.random.default_rng(0), self.guided, self.turned)
+                more = search(mesh, observed[near], depth, e.mask, starts + self.rotations[:self.starts - len(starts)])
                 poses.append(more[1:])
                 scores.append(more[0])
             if poses:
                 e.rotation, e.translation = poses[int(np.argmax(scores))]
             out.append(e)
         return out
+
+
+HALF_TURNS = [np.diag(v) for v in ([1.0, 1, 1], [1.0, -1, -1], [-1.0, 1, -1], [-1.0, -1, 1])]
+
+
+def angle(a, b):
+    """Angle between two rotations, in degrees."""
+    return float(np.degrees(np.arccos(np.clip((np.trace(a.T @ b) - 1) / 2, -1, 1))))
+
+
+def guesses(points, observed, rng, count, turned=False, samples=200, tolerance=.02, apart=30):
+    """Start rotations from the network's own matches, for when its single best pose was rejected. Each RANSAC sample
+    of four matches gives a rotation; those that explain most matches within 2 cm (about the median error of the
+    network's coordinates on a missed bracket) are kept, at least ``apart`` degrees from each other. With ``turned``
+    each is also tried turned by half a turn about the three object axes, for where the network swaps the ends of a
+    part; that brings starts nearer the truth but did not raise the score on the validation split. Returns up to count
+    (4 * count if turned) rotations, the best first."""
+    if count == 0 or len(points) < 6:
+        return []
+    tried = []
+    for _ in range(samples):
+        i = rng.choice(len(points), 4, replace=False)
+        r, t = rigid(points[i], observed[i])
+        tried.append(((np.linalg.norm(points @ r.T + t - observed, axis=1) < tolerance).sum(), r))
+    kept = []
+    for _, r in sorted(tried, key=lambda z: -z[0]):
+        if all(angle(r, q) > apart for q in kept):
+            kept.append(r)
+        if len(kept) == count:
+            break
+    return [r @ h for r in kept for h in (HALF_TURNS if turned else HALF_TURNS[:1])]
 
 
 def search(mesh, observed, depth, mask, rotations, finalists=3):

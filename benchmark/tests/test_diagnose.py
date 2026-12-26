@@ -80,3 +80,65 @@ def test_start_translation_is_close_to_the_truth():
 @pytest.mark.parametrize("name", ["coordinates-depth-search", "colour-icp"])
 def test_both_searching_methods_get_the_same_number_of_starts(name):
     assert methods.METHODS[name].starts == methods.CoordinatesDepthSearch.starts
+
+
+def network_guesses(count=10, turned=False, scenes=20):
+    """For each bracket in the first validation scenes: the true rotation and the start rotations from the network."""
+    net = methods.CoordinatesDepthSearch()
+    for _, s, g in bracket_scenes(scenes):
+        cloud = data.CAMERA.backproject(s.depth)
+        for e, _, points in net.segments(s.rgb):
+            if e.object_id == 1:
+                read = s.depth[e.mask] > 0
+                yield g.rotation, methods.guesses(points[read], cloud[e.mask][read], np.random.default_rng(0), count,
+                                                  turned)
+
+
+def test_network_starts_are_closer_to_the_truth_than_random_ones():
+    """The point of ``guesses``: the same number of starts, taken from the network, lands nearer the true rotation."""
+    rng = np.random.default_rng(0)
+    from_network, from_random = [], []
+    for truth, starts in network_guesses():
+        assert len(starts) == 10
+        from_network.append(min(methods.angle(r, truth) for r in starts))
+        from_random.append(min(methods.angle(data.random_rotation(rng), truth) for _ in starts))
+    assert np.median(from_network) < np.median(from_random) - 10
+
+
+def test_half_turns_help_where_the_network_swaps_the_ends():
+    """All 72 brackets of the validation split: how many have a start within 30 degrees of the truth. This is true, but
+    it did not raise the average recall (``results/start_ablation.json``), so the half turns are off by default."""
+    turned = [min(methods.angle(r, t) for r in s) for t, s in network_guesses(turned=True, scenes=100)]
+    plain = [min(methods.angle(r, t) for r in s) for t, s in network_guesses(scenes=100)]
+    assert all(a <= b + 1e-6 for a, b in zip(turned, plain))              # the plain rotations are among the turned
+    assert sum(a < 30 for a in turned) >= sum(b < 30 for b in plain) + 8   # measured: 64 against 53
+
+
+def test_guesses_are_rotations_and_apart():
+    rng = np.random.default_rng(3)
+    points = rng.normal(size=(300, 3)) * .03
+    r = data.random_rotation(rng)
+    observed = points @ r.T + [0, 0, .5] + rng.normal(size=points.shape) * .01
+    plain = methods.guesses(points, observed, np.random.default_rng(0), 6)
+    assert 1 <= len(plain) <= 6
+    assert all(methods.angle(a, b) > 30 for i, a in enumerate(plain) for b in plain[:i])
+    assert methods.angle(plain[0], r) < 15                                  # the best one is first
+    for q in methods.guesses(points, observed, np.random.default_rng(0), 6, turned=True):
+        assert np.allclose(q @ q.T, np.eye(3)) and np.isclose(np.linalg.det(q), 1)
+    assert methods.guesses(points[:5], observed[:5], np.random.default_rng(0), 6) == []
+
+
+def test_network_starts_do_not_add_to_the_budget(monkeypatch):
+    """Starts from the network replace random ones, so both searching methods still try the same number."""
+    seen = []
+    real = methods.search
+
+    def counting(mesh, observed, depth, mask, rotations, **kw):
+        seen.append(len(rotations))
+        return real(mesh, observed, depth, mask, rotations[:2], **kw)
+    monkeypatch.setattr(methods, "search", counting)
+    net = methods.CoordinatesDepthSearch()
+    for i in range(6):
+        s = data.load("val", i)
+        net(s.rgb, s.depth)
+    assert seen and all(n == methods.CoordinatesDepthSearch.starts for n in seen)

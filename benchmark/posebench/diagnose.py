@@ -3,6 +3,9 @@
     python -m posebench.diagnose            coordinates-depth-search on the validation split -> results/diagnosis.json
     python -m posebench.diagnose ablation   start translation and number of start rotations
                                             -> results/search_ablation.json
+    python -m posebench.diagnose starts     start rotations from the network instead of random ones
+                                            -> results/start_ablation.json
+    python -m posebench.diagnose masks      which pixels the network's masks take in -> results/mask_ablation.json
 
 A miss is an instance whose estimated pose is 10 % of the object diameter or more away from the truth (ADD, or ADD-S
 for symmetric objects). The estimate and the true pose are both rendered and compared with the depth image, first with
@@ -112,6 +115,7 @@ def ablation(count=100, starts=(40, 160, 320)):
     from . import methods
     from .evaluate import evaluate
     keep, out = (methods.CENTRED_STARTS, methods.CoordinatesDepthSearch.starts), []
+    guided, methods.CoordinatesDepthSearch.guided = methods.CoordinatesDepthSearch.guided, 0   # random starts only
     try:
         for centred in (False, True):
             for n in starts:
@@ -124,12 +128,65 @@ def ablation(count=100, starts=(40, 160, 320)):
                 print(out[-1], flush=True)
     finally:
         methods.CENTRED_STARTS, methods.CoordinatesDepthSearch.starts = keep
+        methods.CoordinatesDepthSearch.guided = guided
+    return out
+
+
+STARTS = ((0, 160, False), (10, 160, False), (10, 160, True), (20, 160, False), (40, 160, False), (10, 40, False),
+          (10, 80, False))
+
+
+def start_ablation(count=100, settings=STARTS):
+    """Where the start rotations of the search come from, on the validation split: (rotations from the network, all
+    start rotations, also turned by half a turn). The rest of the starts are random. This is where ``guided`` and
+    ``turned`` were chosen."""
+    from . import methods
+    from .evaluate import evaluate
+    cls, out = methods.CoordinatesDepthSearch, []
+    keep = cls.guided, cls.starts, cls.turned
+    try:
+        for guided, starts, turned in settings:
+            cls.guided, cls.starts, cls.turned = guided, starts, turned
+            r = evaluate(cls(), "clean", count, split="val")
+            out.append({"from_network": guided * (4 if turned else 1) if guided else 0, "turned": turned,
+                        "rotations": starts, "ar": round(r["ar"], 3), "add_10": round(r["add_10"], 3),
+                        "bracket_ar": round(r["by_object"]["bracket"]["ar"], 3),
+                        "median_ms": round(r["latency_ms"]["median"])})
+            print(out[-1], flush=True)
+    finally:
+        cls.guided, cls.starts, cls.turned = keep
+    return out
+
+
+FOREGROUND = ((None, False), (.4, False), (.3, False), (.2, False), (.1, False), (.3, True), (.2, True), (.1, True))
+
+
+def mask_ablation(count=100, settings=FOREGROUND):
+    """``coordinates-depth-search`` with masks from the most likely class (None) or from pixels whose background
+    probability is below 1 - foreground, either alone or grown from the mask of the most likely class, on the
+    validation split. This is where ``Network.foreground`` and ``Network.grown`` were chosen."""
+    from . import methods
+    from .evaluate import evaluate
+    keep, out = (methods.Network.foreground, methods.Network.grown), []
+    try:
+        for foreground, grown in settings:
+            methods.Network.foreground, methods.Network.grown = foreground, grown
+            r = evaluate(methods.CoordinatesDepthSearch(), "clean", count, split="val")
+            out.append({"foreground": foreground, "grown": grown, "ap": round(r["ap"], 3), "miou": round(r["miou"], 3),
+                        "ar": round(r["ar"], 3), "add_10": round(r["add_10"], 3),
+                        "by_visibility": {k: round(v["ar"], 3) for k, v in r["by_visibility"].items()},
+                        "instances": {k: v["instances"] for k, v in r["by_visibility"].items()},
+                        "bracket_ar": round(r["by_object"]["bracket"]["ar"], 3),
+                        "median_ms": round(r["latency_ms"]["median"])})
+            print(out[-1], flush=True)
+    finally:
+        methods.Network.foreground, methods.Network.grown = keep
     return out
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("job", nargs="?", choices=["causes", "ablation"], default="causes")
+    ap.add_argument("job", nargs="?", choices=["causes", "ablation", "starts", "masks"], default="causes")
     ap.add_argument("--method", default="coordinates-depth-search", choices=list(METHODS))
     ap.add_argument("--scenes", type=int, default=100)
     ap.add_argument("--out")
@@ -143,17 +200,27 @@ def main():
     if a.job == "ablation":
         write("search_ablation.json", {"split": "val", "scenes": a.scenes, "runs": ablation(a.scenes)})
         return
+    if a.job == "masks":
+        write("mask_ablation.json", {"split": "val", "scenes": a.scenes, "runs": mask_ablation(a.scenes)})
+        return
+    if a.job == "starts":
+        write("start_ablation.json", {"split": "val", "scenes": a.scenes, "runs": start_ablation(a.scenes)})
+        return
     from . import methods
     result = {"method": a.method, "split": "val", "scenes": a.scenes}
-    keep = methods.CENTRED_STARTS, methods.CoordinatesDepthSearch.starts
-    for label, setting in (("before", (False, 40)), ("after", keep)):     # the search before and after the change
-        methods.CENTRED_STARTS, methods.CoordinatesDepthSearch.starts = setting
+    cls, net = methods.CoordinatesDepthSearch, methods.Network
+    keep = methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown
+    # the search as it was first, with the visible centre as start translation, with network starts, and now also
+    # with the grown masks
+    for label, setting in (("before", (False, 40, 0, None, False)), ("centred", (True, 160, 0, None, False)),
+                           ("starts", (True, 160, cls.guided, None, False)), ("after", keep)):
+        methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown = setting
         rows = diagnose(METHODS[a.method](), a.scenes)
         result[label] = {"summary": summary(rows), "instances": rows}
         for name, s in result[label]["summary"].items():
-            print(f"{label:6} {name:8} {s['misses']:3}/{s['instances']:3} missed  " +
+            print(f"{label:7} {name:8} {s['misses']:3}/{s['instances']:3} missed  " +
                   "  ".join(f"{c} {n}" for c, n in s["causes"].items()), flush=True)
-    methods.CENTRED_STARTS, methods.CoordinatesDepthSearch.starts = keep
+    methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown = keep
     write("diagnosis.json", result)
 
 

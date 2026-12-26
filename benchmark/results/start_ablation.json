@@ -1,0 +1,69 @@
+{
+ "split": "val",
+ "scenes": 100,
+ "runs": [
+  {
+   "from_network": 0,
+   "turned": false,
+   "rotations": 160,
+   "ar": 0.856,
+   "add_10": 0.9,
+   "bracket_ar": 0.645,
+   "median_ms": 1145
+  },
+  {
+   "from_network": 10,
+   "turned": false,
+   "rotations": 160,
+   "ar": 0.887,
+   "add_10": 0.928,
+   "bracket_ar": 0.764,
+   "median_ms": 1038
+  },
+  {
+   "from_network": 40,
+   "turned": true,
+   "rotations": 160,
+   "ar": 0.884,
+   "add_10": 0.928,
+   "bracket_ar": 0.766,
+   "median_ms": 1071
+  },
+  {
+   "from_network": 20,
+   "turned": false,
+   "rotations": 160,
+   "ar": 0.886,
+   "add_10": 0.924,
+   "bracket_ar": 0.758,
+   "median_ms": 997
+  },
+  {
+   "from_network": 40,
+   "turned": false,
+   "rotations": 160,
+   "ar": 0.888,
+   "add_10": 0.928,
+   "bracket_ar": 0.769,
+   "median_ms": 1301
+  },
+  {
+   "from_network": 10,
+   "turned": false,
+   "rotations": 40,
+   "ar": 0.852,
+   "add_10": 0.903,
+   "bracket_ar": 0.674,
+   "median_ms": 373
+  },
+  {
+   "from_network": 10,
+   "turned": false,
+   "rotations": 80,
+   "ar": 0.873,
+   "add_10": 0.917,
+   "bracket_ar": 0.712,
+   "median_ms": 614
+  }
+ ]
+}
