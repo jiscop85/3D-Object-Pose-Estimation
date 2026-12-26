@@ -8,7 +8,8 @@ Each step is one meaningful change with its test. No commits for the sake of a c
 - [x] Search from several rotations where the rendered pose does not explain the depth: AR 0.70 -> 0.80 on `test`
 - [x] The bracket is still the weakest object; find out why: neither ambiguous views nor resolution, but the search (start translation). Fixed: bracket AR 0.570 -> 0.702 on `test`, all methods 0.801 -> 0.855
 - [x] The remaining bracket misses (19 of 72 on `val`) are still search failures: 10 of the 160 start rotations now come from the network's matches. `val` AR 0.856 -> 0.887, missed brackets 20 -> 12; `test` AR 0.855 -> 0.873, bracket 0.702 -> 0.773 (branch `feat/network-starts`)
-- [ ] 11 brackets on `val` are still search failures, and parts less than half visible are still better found by the classical method (0.34 against 0.21 on `test`)
+- [x] Parts less than half visible: the network's masks missed most of them. Masks now grow into pixels with background probability below 0.8 where they touch the strict mask. `val` AR 0.887 -> 0.896, segmentation misses 10 -> 6; `test` AR 0.873 -> 0.878, hidden parts 0.212 -> 0.283 (classical 0.342) (branch `feat/network-starts`)
+- [ ] 10 brackets on `val` are still search failures; hidden parts are still better found by the classical method (0.34 against 0.28 on `test`), and the looser masks cost mask IoU (0.917 -> 0.907) and the bracket on `test` (0.773 -> 0.765)
 - [x] BOP-format writer (`scene_gt.json`, `scene_camera.json`, results CSV), tested against `bop_toolkit`
 - [x] ONNX export of the network with equal outputs, and its latency as a second hardware/runtime target in the dashboard
 - [x] Depth degradation conditions (missing patches, stronger noise)

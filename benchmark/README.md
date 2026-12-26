@@ -13,28 +13,28 @@ A reproducible benchmark for **detection, segmentation and 6D object pose estima
 <!-- leaderboard -->
 | Method | Input | Detection AP | Mask IoU | Pose AR (95 % interval) | ADD(-S) < 10 % | Median time |
 | --- | --- | --- | --- | --- | --- | --- |
-| `coordinates-depth-search` | RGB-D | 0.856 | 0.917 | 0.873 (0.856–0.889) | 91.4% | 1085 ms |
+| `coordinates-depth-search` | RGB-D | 0.861 | 0.907 | 0.878 (0.863–0.894) | 91.7% | 832 ms |
 | `colour-icp` | RGB-D | 0.635 | 0.831 | 0.799 (0.781–0.816) | 88.2% | 1923 ms |
-| `coordinates-depth-icp` | RGB-D | 0.856 | 0.917 | 0.697 (0.677–0.718) | 73.9% | 88 ms |
-| `coordinates-depth` | RGB-D | 0.856 | 0.917 | 0.574 (0.556–0.592) | 66.5% | 30 ms |
-| `coordinates-pnp` | RGB | 0.856 | 0.917 | 0.326 (0.308–0.344) | 35.5% | 26 ms |
+| `coordinates-depth-icp` | RGB-D | 0.861 | 0.907 | 0.703 (0.683–0.723) | 74.9% | 82 ms |
+| `coordinates-depth` | RGB-D | 0.861 | 0.907 | 0.577 (0.558–0.596) | 66.9% | 32 ms |
+| `coordinates-pnp` | RGB | 0.861 | 0.907 | 0.325 (0.306–0.343) | 35.4% | 24 ms |
 <!-- /leaderboard -->
 
-- **The best method combines both worlds.** `coordinates-depth-search` starts from the network, renders its own result and compares it with the depth image. Where the two disagree, it searches again from 160 rotations, with the same search as the classical method; 10 of these start rotations come from the network's own matches. This raises the average recall from 0.70 to 0.87.
+- **The best method combines both worlds.** `coordinates-depth-search` starts from the network, renders its own result and compares it with the depth image. Where the two disagree, it searches again from 160 rotations, with the same search as the classical method; 10 of these start rotations come from the network's own matches. This raises the average recall from 0.70 to 0.88.
 - **The classical method is a strong baseline.** With the improved search below, `colour-icp` reaches 0.80, and its interval does not overlap with that of the best method. It needs twice the time and colours that are known in advance.
 - **Learning alone is not enough for the pose.** Without that check, the network with ICP puts fewer objects within 10 % of their diameter than the classical method.
 - **Colour alone is hard at this size.** An object covers about 35 pixels, so one pixel of error moves it by centimetres along the viewing direction.
-- **Still open:** objects that are mostly hidden, where the classical method is still better (0.34 against 0.21), and the bracket, which is still the weakest part.
+- **Still open:** objects that are mostly hidden, where the classical method is still better (0.34 against 0.28), and the bracket, which is still the weakest part.
 
 ### Why the bracket was the weakest part
 
 `python -m posebench.diagnose` sorts every missed pose on the validation split into one of five causes. It renders the estimate and the true pose and compares both with the depth image: the input, the same scene from a perfect sensor, and from a perfect sensor with four times the resolution.
 
-| Missed brackets on the validation split (72 in all) | First search: 31 | Visible centre: 20 | Starts from the network: 12 |
-| --- | --- | --- | --- |
-| Segmentation: nothing found, or less than half of the part in the mask | 1 | 1 | 1 |
-| Search: the true pose explains the depth clearly better | 30 | 19 | 11 |
-| Sensor noise, resolution, or a view that does not determine the pose | 0 | 0 | 0 |
+| Missed brackets on the validation split (72 in all) | First search: 31 | Visible centre: 20 | Starts from the network: 12 | Grown masks: 11 |
+| --- | --- | --- | --- | --- |
+| Segmentation: nothing found, or less than half of the part in the mask | 1 | 1 | 1 | 1 |
+| Search: the true pose explains the depth clearly better | 30 | 19 | 11 | 10 |
+| Sensor noise, resolution, or a view that does not determine the pose | 0 | 0 | 0 | 0 |
 
 So the views were not ambiguous, and more pixels would not have helped: a better pose existed, and the search did not find it. In all 30 cases the method knew this, because its own check was below the limit and the search had run. Started even from the true rotation, the search lost it 29 times out of 30. It placed the origin of the part just behind the observed points, and for the bent bracket the origin is not even inside the part. Each start of the search now places the part so that the centre of what the camera would see lies on the centre of the observed points.
 
@@ -70,6 +70,26 @@ On the validation split ([`results/start_ablation.json`](results/start_ablation.
 
 On the test split, evaluated once after these choices, the average recall went from 0.855 to 0.873 and the bracket from 0.702 to 0.773. It rose in all six conditions, by 0.015 to 0.022. Objects that are less than half visible did not gain (0.218 to 0.212). The median time went from 977 to 1085 ms, within the spread seen on the validation split. Of the brackets on the validation split, 11 are still search failures; they are the next lever.
 
+### Masks of parts that are mostly hidden
+
+On parts that are less than half visible the classical method was still clearly better (0.34 against 0.21 on the test split). On the validation split there are only 14 such parts. The network missed 10 of them, and 5 of these misses were segmentation: its mask covered less than half of the part. For four of these five, the masks of the classical method, which segments by the known colour, had an IoU of 0.64 to 0.80 with the part. The network is least sure on these parts and gives much of them to the background when each pixel takes its most likely class.
+
+A pixel now joins an object as soon as the background has a probability below 0.8, but only where it touches the mask of the most likely class, as in hysteresis thresholding: the looser pixels can extend a mask, not start one elsewhere. On the validation split ([`results/mask_ablation.json`](results/mask_ablation.json), `python -m posebench.diagnose masks`):
+
+| Pixel joins an object when its object probability is above | Grown from the strict mask | AR | Less than half visible (14) | 90 %–100 % visible (245) | Mask IoU |
+| --- | --- | --- | --- | --- | --- |
+| most likely class (before) | – | 0.887 | 0.205 | 0.941 | 0.926 |
+| 0.3 | no | 0.888 | 0.256 | 0.933 | 0.919 |
+| 0.2 | no | 0.887 | 0.318 | 0.930 | 0.900 |
+| 0.1 | no | 0.865 | 0.284 | 0.904 | 0.874 |
+| 0.3 | yes | 0.889 | 0.256 | 0.937 | 0.923 |
+| 0.2 | yes | **0.896** | 0.318 | 0.942 | 0.916 |
+| 0.1 | yes | 0.875 | 0.284 | 0.920 | 0.896 |
+
+Without growing, the looser threshold helps the hidden parts as much, but the extra pixels at the edges of visible parts cost as much as it gains. 0.2 with growing was chosen. With 14 hidden parts one part is worth 0.07 in that column, so the column is a rough guide; the choice was made on the AR of all parts. The segmentation misses on the validation split went from 10 to 6, over all four objects.
+
+On the test split, evaluated once after this choice, the average recall went from 0.873 to 0.878, and from 0.212 to 0.283 on parts less than half visible, where the classical method has 0.342: the gap is smaller but not closed. It rose in all six conditions, by 0.005 to 0.019. The gain over all parts is small, and the 95 % intervals of both runs overlap. Two numbers went down: the mask IoU of the network from 0.917 to 0.907, because the looser masks take in some pixels of neighbouring objects, and the bracket from 0.773 to 0.765. The same masks feed the other three network methods, whose AR changed by at most 0.011 in any condition. The median time went from 1085 to 832 ms; as above, times on this machine vary by several hundred ms between runs.
+
 ![Average recall under six conditions](figures/conditions.png)
 
 Noise, blur and darkness change the colour image only. The last two conditions change the depth image only: five times the normal sensor noise, or patches without any reading.
@@ -79,10 +99,10 @@ Average recall by object:
 <!-- objects -->
 | | `coordinates-pnp` | `coordinates-depth` | `coordinates-depth-icp` | `coordinates-depth-search` | `colour-icp` | Instances |
 | --- | --- | --- | --- | --- | --- | --- |
-| bracket | 0.024 | 0.185 | 0.341 | 0.773 | 0.571 | 231 |
-| pin | 0.561 | 0.825 | 0.901 | 0.931 | 0.934 | 233 |
-| block | 0.287 | 0.563 | 0.707 | 0.904 | 0.839 | 208 |
-| flange | 0.433 | 0.729 | 0.846 | 0.888 | 0.858 | 219 |
+| bracket | 0.027 | 0.187 | 0.352 | 0.765 | 0.571 | 231 |
+| pin | 0.565 | 0.827 | 0.904 | 0.944 | 0.934 | 233 |
+| block | 0.273 | 0.571 | 0.716 | 0.909 | 0.839 | 208 |
+| flange | 0.433 | 0.726 | 0.844 | 0.899 | 0.858 | 219 |
 <!-- /objects -->
 
 By visible share of the object:
@@ -90,9 +110,9 @@ By visible share of the object:
 <!-- visibility -->
 | | `coordinates-pnp` | `coordinates-depth` | `coordinates-depth-icp` | `coordinates-depth-search` | `colour-icp` | Instances |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10%-50% | 0.004 | 0.036 | 0.066 | 0.212 | 0.342 | 46 |
-| 50%-90% | 0.126 | 0.331 | 0.437 | 0.735 | 0.634 | 92 |
-| 90%-100% | 0.370 | 0.637 | 0.767 | 0.930 | 0.847 | 753 |
+| 10%-50% | 0.001 | 0.038 | 0.058 | 0.283 | 0.342 | 46 |
+| 50%-90% | 0.112 | 0.328 | 0.442 | 0.769 | 0.634 | 92 |
+| 90%-100% | 0.371 | 0.640 | 0.774 | 0.928 | 0.847 | 753 |
 <!-- /visibility -->
 
 More detail, including every partial score and the slowest 5 % of the runs, is in the [dashboard](results/dashboard.html) (download and open it).
@@ -110,7 +130,7 @@ More detail, including every partial score and the slowest 5 % of the runs, is i
 | [`posebench/runtime.py`](posebench/runtime.py) | The network in PyTorch or ONNX Runtime, with the same output |
 | [`posebench/bop.py`](posebench/bop.py) | Writes splits and results in the format of the BOP challenge |
 | [`posebench/evaluate.py`](posebench/evaluate.py) | Runner, bootstrap intervals, regression check |
-| [`posebench/diagnose.py`](posebench/diagnose.py) | Cause of every missed pose, and the comparison that chose the search settings |
+| [`posebench/diagnose.py`](posebench/diagnose.py) | Cause of every missed pose, and the comparisons that chose the search and mask settings |
 
 **Are the metrics right?** They were compared with the reference implementations: 120 random poses against [`bop_toolkit`](https://github.com/thodan/bop_toolkit) and 30 random detection sets against `pycocotools`. The largest difference was 6 × 10⁻¹⁴. The comparison with `pycocotools` is part of the tests.
 
@@ -170,7 +190,7 @@ It then takes part in every table and in the regression check.
 - Network and test data come from the same generator, which favours the network.
 - Each object appears at most once in a scene.
 - The colours of the parts are known to the classical method. With unknown or equal colours it would not work.
-- Times are from one machine (Intel Xeon, 2.3 GHz, two cores) and only show the order of magnitude. The earlier results were measured on a 2.1 GHz Xeon. After the change to the start rotations only `coordinates-depth-search` was measured again; the other methods did not change.
+- Times are from one machine (Intel Xeon, 2.3 GHz, two cores) and only show the order of magnitude. The earlier results were measured on a 2.1 GHz Xeon. After the change to the masks the four network methods were measured again; `colour-icp` did not change and was not.
 
 ## References
 
