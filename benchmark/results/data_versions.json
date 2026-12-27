@@ -22,6 +22,29 @@
      "mean_rgb": 122.924
     }
    }
+  },
+  {
+   "version": 2,
+   "date": "2026-12-28",
+   "commit": "this commit",
+   "change": "The validation split grows from 100 to 500 scenes, so that parts less than half visible can be studied on it (14 of them in 100 scenes, too few to choose anything). Its first 100 scenes are unchanged (checksum of the first 100 = version 1). Test and training scenes are unchanged, so test scores of version 1 remain comparable.",
+   "splits": {
+    "test": {
+     "scenes": 300,
+     "sha256": "f8a29e193f0ac995159468ef5a8936b61326d39800009ed26e86152a47ee86e6",
+     "mean_rgb": 119.18
+    },
+    "val": {
+     "scenes": 500,
+     "sha256": "112b7664a70c1d5d1d95e966e396816d7382f2a10fc55adc856b0e56ab119005",
+     "mean_rgb": 119.557
+    },
+    "train": {
+     "scenes": 500,
+     "sha256": "e365d8e3dd2f1df19cb514a96fdd4ea95ccd463734989f632414db2b876a3508",
+     "mean_rgb": 122.924
+    }
+   }
   }
  ]
 }

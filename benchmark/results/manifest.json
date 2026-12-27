@@ -5,9 +5,9 @@
   "mean_rgb": 119.18
  },
  "val": {
-  "scenes": 100,
-  "sha256": "3784fd9f9a8b184752774d32f2beb574333369a71fc0b4d8b21b716a756a4911",
-  "mean_rgb": 119.578
+  "scenes": 500,
+  "sha256": "112b7664a70c1d5d1d95e966e396816d7382f2a10fc55adc856b0e56ab119005",
+  "mean_rgb": 119.557
  },
  "train": {
   "scenes": 500,

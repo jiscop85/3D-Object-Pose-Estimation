@@ -157,7 +157,7 @@ More detail, including every partial score and the slowest 5 % of the runs, is i
 
 **Is the data the same everywhere?** Images are generated, not stored. [`results/manifest.json`](results/manifest.json) holds a SHA-256 checksum of the labels and poses of each split, and the tests check it.
 
-**Which data were the scores measured on?** [`results/data_versions.json`](results/data_versions.json) lists every version of the splits, what changed and its checksums; so far there is only version 1. The tests check that the latest version is the one in the code (`DATA_VERSION`), that its checksums are those of the manifest, and that each version changes at least one split. `evaluate manifest` refuses to write checksums that no version describes, the published scores name their data version, and `evaluate check` refuses to compare scores from different versions.
+**Which data were the scores measured on?** [`results/data_versions.json`](results/data_versions.json) lists every version of the splits, what changed and its checksums. Version 2 grew the validation split from 100 to 500 scenes; test and training scenes did not change, and the first 100 validation scenes, on which all comparisons below were made, are those of version 1 (a test checks this). The tests check that the latest version is the one in the code (`DATA_VERSION`), that its checksums are those of the manifest, and that each version changes at least one split. `evaluate manifest` refuses to write checksums that no version describes, the published scores name their data version, and `evaluate check` compares scores of two versions only if the test scenes are the same in both.
 
 ## Run it
 

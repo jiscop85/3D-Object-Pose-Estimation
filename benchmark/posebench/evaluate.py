@@ -123,11 +123,23 @@ def version_problems(manifest, versions, version=DATA_VERSION):
     return problems
 
 
-def compare(new, reference, tolerance=TOLERANCE):
-    """Scores that fell by more than the tolerance. Latency is shown but never fails: it depends on the machine."""
-    if reference.get("data_version") != new.get("data_version"):
-        return [f"the published scores are from data version {reference.get('data_version')}, "
-                f"this run is on version {new.get('data_version')}"]
+def same_scenes(a, b, versions, split="test"):
+    """Whether data versions a and b have the same scenes in ``split``: scores measured on either can be compared."""
+    sha = {v["version"]: v["splits"].get(split, {}).get("sha256") for v in versions["versions"]}
+    return a in sha and b in sha and sha[a] is not None and sha[a] == sha[b]
+
+
+def versions():
+    return json.loads((RESULTS / "data_versions.json").read_text())
+
+
+def compare(new, reference, tolerance=TOLERANCE, changelog=None):
+    """Scores that fell by more than the tolerance. Latency is shown but never fails: it depends on the machine.
+    Scores from another data version are compared only if the scenes of their split did not change in between."""
+    a, b = reference.get("data_version"), new.get("data_version")
+    if not same_scenes(a, b, changelog or versions(), reference.get("split", "test")):
+        return [f"the published scores are from data version {a}, this run is on version {b}, and the "
+                f"{reference.get('split', 'test')} scenes differ between them"]
     return [f"{name}/{condition}/{m}: {old[m]:.3f} -> {r[m]:.3f}"
             for name, method in new["methods"].items() for condition, r in method["conditions"].items()
             for old in [reference["methods"][name]["conditions"][condition]]
@@ -149,7 +161,7 @@ def main():
         (a.out or RESULTS / name).write_text(json.dumps(data, indent=1) + "\n")
     if a.job == "manifest":
         manifest = {"test": checksum("test"), "val": checksum("val"), "train": checksum("train", 500)}
-        problems = version_problems(manifest, json.loads((RESULTS / "data_versions.json").read_text()))
+        problems = version_problems(manifest, versions())
         if problems:
             sys.exit("\n".join(["Manifest not written:", *problems]))
         write("manifest.json", manifest)

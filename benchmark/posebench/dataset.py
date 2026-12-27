@@ -2,7 +2,8 @@
 
 A split is defined by its name, size and seed only. Images are generated, not stored; ``results/manifest.json`` holds a
 checksum of every split, so a changed renderer or a different platform cannot silently change the benchmark. A change
-that is meant to alter the scenes gets a new ``DATA_VERSION`` and an entry in ``results/data_versions.json``.
+that is meant to alter the scenes gets a new ``DATA_VERSION`` and an entry in ``results/data_versions.json``. Scene i
+of a split depends only on its seed and i, so a split that grows keeps its first scenes.
 """
 import hashlib
 from dataclasses import dataclass
@@ -13,8 +14,8 @@ import numpy as np
 from .core import ZBuffer, render_depth
 from .objects import Camera, box, objects
 
-SPLITS = {"train": (12000, 1), "val": (100, 2), "test": (300, 3)}
-DATA_VERSION = 1                         # the latest entry of results/data_versions.json
+SPLITS = {"train": (12000, 1), "val": (500, 2), "test": (300, 3)}      # val had 100 scenes up to data version 1
+DATA_VERSION = 2                         # the latest entry of results/data_versions.json
 MIN_VISIBLE = 0.1                        # instances seen less than this are not evaluated, as in the BOP challenge
 CONDITIONS = ("clean", "noise", "blur", "dark", "depth-noise", "depth-holes")
 CAMERA = Camera()

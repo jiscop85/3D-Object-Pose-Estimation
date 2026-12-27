@@ -49,8 +49,14 @@ def test_changelog_of_the_data_fits_the_checksums_and_the_results():
     manifest = json.loads((RESULTS / "manifest.json").read_text())
     versions = json.loads((RESULTS / "data_versions.json").read_text())
     assert ev.version_problems(manifest, versions) == []
-    for name in ("benchmark.json", "reference.json"):                      # published scores name their data
-        assert json.loads((RESULTS / name).read_text())["data_version"] == data.DATA_VERSION
+    for name in ("benchmark.json", "reference.json"):          # published scores name data with today's test scenes
+        assert ev.same_scenes(json.loads((RESULTS / name).read_text())["data_version"], data.DATA_VERSION, versions)
+
+
+def test_grown_validation_split_keeps_its_first_scenes():
+    """Version 2 added validation scenes; the first 100, on which the earlier ablations ran, are those of version 1."""
+    first = json.loads((RESULTS / "data_versions.json").read_text())["versions"][0]["splits"]["val"]
+    assert data.checksum("val", first["scenes"])["sha256"] == first["sha256"]
 
 
 def test_changed_data_without_a_new_version_is_refused():
@@ -71,6 +77,12 @@ def test_changed_data_without_a_new_version_is_refused():
 def test_check_refuses_scores_from_other_data():
     reference = json.loads((RESULTS / "reference.json").read_text())
     assert ev.compare({**reference, "data_version": data.DATA_VERSION + 1}, reference)
+    versions = json.loads((RESULTS / "data_versions.json").read_text())
+    one, two = versions["versions"][:2]
+    assert ev.compare({**reference, "data_version": 2}, {**reference, "data_version": 1}, changelog=versions) == []
+    other = {**two, "splits": {**two["splits"], "test": {**two["splits"]["test"], "sha256": "0" * 64}}}
+    changed = {"versions": [one, other]}                                 # a version 2 with other test scenes
+    assert ev.compare({**reference, "data_version": 2}, {**reference, "data_version": 1}, changelog=changed)
 
 
 # ---------------------------------------------------------------- geometry
