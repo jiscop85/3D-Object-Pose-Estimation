@@ -13,11 +13,11 @@ A reproducible benchmark for **detection, segmentation and 6D object pose estima
 <!-- leaderboard -->
 | Method | Input | Detection AP | Mask IoU | Pose AR (95 % interval) | ADD(-S) < 10 % | Median time |
 | --- | --- | --- | --- | --- | --- | --- |
-| `coordinates-depth-search` | RGB-D | 0.861 | 0.907 | 0.878 (0.863–0.894) | 91.7% | 832 ms |
-| `colour-icp` | RGB-D | 0.635 | 0.831 | 0.799 (0.781–0.816) | 88.2% | 1923 ms |
-| `coordinates-depth-icp` | RGB-D | 0.861 | 0.907 | 0.703 (0.683–0.723) | 74.9% | 82 ms |
-| `coordinates-depth` | RGB-D | 0.861 | 0.907 | 0.577 (0.558–0.596) | 66.9% | 32 ms |
-| `coordinates-pnp` | RGB | 0.861 | 0.907 | 0.325 (0.306–0.343) | 35.4% | 24 ms |
+| `coordinates-depth-search` | RGB-D | 0.861 | 0.907 | 0.914 (0.898–0.928) | 93.5% | 999 ms |
+| `colour-icp` | RGB-D | 0.647 | 0.831 | 0.885 (0.867–0.901) | 91.1% | 2571 ms |
+| `coordinates-depth-icp` | RGB-D | 0.861 | 0.907 | 0.703 (0.683–0.723) | 74.9% | 92 ms |
+| `coordinates-depth` | RGB-D | 0.861 | 0.907 | 0.577 (0.558–0.596) | 66.9% | 34 ms |
+| `coordinates-pnp` | RGB | 0.861 | 0.907 | 0.325 (0.306–0.343) | 35.4% | 33 ms |
 <!-- /leaderboard -->
 
 - **The best method combines both worlds.** `coordinates-depth-search` starts from the network, renders its own result and compares it with the depth image. Where the two disagree, it searches again from 160 rotations, with the same search as the classical method; 10 of these start rotations come from the network's own matches. This raises the average recall from 0.70 to 0.88.
@@ -99,10 +99,10 @@ Average recall by object:
 <!-- objects -->
 | | `coordinates-pnp` | `coordinates-depth` | `coordinates-depth-icp` | `coordinates-depth-search` | `colour-icp` | Instances |
 | --- | --- | --- | --- | --- | --- | --- |
-| bracket | 0.027 | 0.187 | 0.352 | 0.765 | 0.571 | 231 |
-| pin | 0.565 | 0.827 | 0.904 | 0.944 | 0.934 | 233 |
-| block | 0.273 | 0.571 | 0.716 | 0.909 | 0.839 | 208 |
-| flange | 0.433 | 0.726 | 0.844 | 0.899 | 0.858 | 219 |
+| bracket | 0.027 | 0.187 | 0.352 | 0.867 | 0.767 | 231 |
+| pin | 0.565 | 0.827 | 0.904 | 0.950 | 0.951 | 233 |
+| block | 0.273 | 0.571 | 0.716 | 0.924 | 0.924 | 208 |
+| flange | 0.433 | 0.726 | 0.844 | 0.915 | 0.902 | 219 |
 <!-- /objects -->
 
 By visible share of the object:
@@ -110,9 +110,9 @@ By visible share of the object:
 <!-- visibility -->
 | | `coordinates-pnp` | `coordinates-depth` | `coordinates-depth-icp` | `coordinates-depth-search` | `colour-icp` | Instances |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10%-50% | 0.001 | 0.038 | 0.058 | 0.283 | 0.342 | 46 |
-| 50%-90% | 0.112 | 0.328 | 0.442 | 0.769 | 0.634 | 92 |
-| 90%-100% | 0.371 | 0.640 | 0.774 | 0.928 | 0.847 | 753 |
+| 10%-50% | 0.001 | 0.038 | 0.058 | 0.361 | 0.474 | 46 |
+| 50%-90% | 0.112 | 0.328 | 0.442 | 0.832 | 0.734 | 92 |
+| 90%-100% | 0.371 | 0.640 | 0.774 | 0.958 | 0.928 | 753 |
 <!-- /visibility -->
 
 More detail, including every partial score and the slowest 5 % of the runs, is in the [dashboard](results/dashboard.html) (download and open it).
