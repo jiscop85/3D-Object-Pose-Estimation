@@ -25,6 +25,7 @@ import argparse
 import json
 from collections import Counter
 from dataclasses import replace
+from functools import wraps
 
 import numpy as np
 
@@ -111,6 +112,20 @@ def median(values):
     return float(np.median(values)) if values else None
 
 
+def as_it_was(job):
+    """The comparisons made before ``PLANE_FINISH`` existed run without it, so that their files can be reproduced."""
+    @wraps(job)
+    def run(*args, **kwargs):
+        from . import methods
+        keep, methods.PLANE_FINISH = methods.PLANE_FINISH, 0
+        try:
+            return job(*args, **kwargs)
+        finally:
+            methods.PLANE_FINISH = keep
+    return run
+
+
+@as_it_was
 def ablation(count=100, starts=(40, 160, 320)):
     """The search of ``coordinates-depth-search`` with the old and the new start translation and several numbers of
     start rotations, on the validation split. This is where the defaults were chosen."""
@@ -138,6 +153,7 @@ STARTS = ((0, 160, False), (10, 160, False), (10, 160, True), (20, 160, False), 
           (10, 80, False))
 
 
+@as_it_was
 def start_ablation(count=100, settings=STARTS):
     """Where the start rotations of the search come from, on the validation split: (rotations from the network, all
     start rotations, also turned by half a turn). The rest of the starts are random. This is where ``guided`` and
@@ -163,6 +179,7 @@ def start_ablation(count=100, settings=STARTS):
 FOREGROUND = ((None, False), (.4, False), (.3, False), (.2, False), (.1, False), (.3, True), (.2, True), (.1, True))
 
 
+@as_it_was
 def mask_ablation(count=100, settings=FOREGROUND):
     """``coordinates-depth-search`` with masks from the most likely class (None) or from pixels whose background
     probability is below 1 - foreground, either alone or grown from the mask of the most likely class, on the
@@ -239,18 +256,19 @@ def main():
     from . import methods
     result = {"method": a.method, "split": "val", "scenes": a.scenes}
     cls, net = methods.CoordinatesDepthSearch, methods.Network
-    keep = methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown
-    # the search as it was first, with the visible centre as start translation, with network starts, and now also
-    # with the grown masks
-    for label, setting in (("before", (False, 40, 0, None, False)), ("centred", (True, 160, 0, None, False)),
-                           ("starts", (True, 160, cls.guided, None, False)), ("after", keep)):
-        methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown = setting
+    keep = methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown, methods.PLANE_FINISH
+    # the search as it was first, with the visible centre as start translation, with network starts, with the grown
+    # masks, and now also with point-to-plane ICP for the finalists
+    for label, setting in (("before", (False, 40, 0, None, False, 0)), ("centred", (True, 160, 0, None, False, 0)),
+                           ("starts", (True, 160, cls.guided, None, False, 0)), ("masks", (*keep[:5], 0)),
+                           ("after", keep)):
+        methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown, methods.PLANE_FINISH = setting
         rows = diagnose(METHODS[a.method](), a.scenes)
         result[label] = {"summary": summary(rows), "instances": rows}
         for name, s in result[label]["summary"].items():
             print(f"{label:7} {name:8} {s['misses']:3}/{s['instances']:3} missed  " +
                   "  ".join(f"{c} {n}" for c, n in s["causes"].items()), flush=True)
-    methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown = keep
+    methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown, methods.PLANE_FINISH = keep
     write("diagnosis.json", result)
 
 
