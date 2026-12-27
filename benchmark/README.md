@@ -20,21 +20,21 @@ A reproducible benchmark for **detection, segmentation and 6D object pose estima
 | `coordinates-pnp` | RGB | 0.861 | 0.907 | 0.325 (0.306–0.343) | 35.4% | 33 ms |
 <!-- /leaderboard -->
 
-- **The best method combines both worlds.** `coordinates-depth-search` starts from the network, renders its own result and compares it with the depth image. Where the two disagree, it searches again from 160 rotations, with the same search as the classical method; 10 of these start rotations come from the network's own matches. This raises the average recall from 0.70 to 0.88.
-- **The classical method is a strong baseline.** With the improved search below, `colour-icp` reaches 0.80, and its interval does not overlap with that of the best method. It needs twice the time and colours that are known in advance.
+- **The best method combines both worlds.** `coordinates-depth-search` starts from the network, renders its own result and compares it with the depth image. Where the two disagree, it searches again from 160 rotations, with the same search as the classical method; 10 of these start rotations come from the network's own matches, and the three best results are finished with point-to-plane ICP. This raises the average recall from 0.70 to 0.91.
+- **The classical method is a strong baseline.** With the improved search below, `colour-icp` reaches 0.89. Its 95 % interval (0.867–0.901) now overlaps a little with that of the best method (0.898–0.928), so the lead on clean images is small. It needs 2.5 times the time and colours that are known in advance, and it loses much more under colour noise (0.72 against 0.90).
 - **Learning alone is not enough for the pose.** Without that check, the network with ICP puts fewer objects within 10 % of their diameter than the classical method.
 - **Colour alone is hard at this size.** An object covers about 35 pixels, so one pixel of error moves it by centimetres along the viewing direction.
-- **Still open:** objects that are mostly hidden, where the classical method is still better (0.34 against 0.28), and the bracket, which is still the weakest part.
+- **Still open:** objects that are mostly hidden, where the classical method is still better (0.47 against 0.36), and the bracket, which is still the weakest part (0.87).
 
 ### Why the bracket was the weakest part
 
 `python -m posebench.diagnose` sorts every missed pose on the validation split into one of five causes. It renders the estimate and the true pose and compares both with the depth image: the input, the same scene from a perfect sensor, and from a perfect sensor with four times the resolution.
 
-| Missed brackets on the validation split (72 in all) | First search: 31 | Visible centre: 20 | Starts from the network: 12 | Grown masks: 11 |
-| --- | --- | --- | --- | --- |
-| Segmentation: nothing found, or less than half of the part in the mask | 1 | 1 | 1 | 1 |
-| Search: the true pose explains the depth clearly better | 30 | 19 | 11 | 10 |
-| Sensor noise, resolution, or a view that does not determine the pose | 0 | 0 | 0 | 0 |
+| Missed brackets on the validation split (72 in all) | First search: 31 | Visible centre: 20 | Starts from the network: 12 | Grown masks: 11 | Point-to-plane finish: 8 |
+| --- | --- | --- | --- | --- | --- |
+| Segmentation: nothing found, or less than half of the part in the mask | 1 | 1 | 1 | 1 | 1 |
+| Search: the true pose explains the depth clearly better | 30 | 19 | 11 | 10 | 7 |
+| Sensor noise, resolution, or a view that does not determine the pose | 0 | 0 | 0 | 0 | 0 |
 
 So the views were not ambiguous, and more pixels would not have helped: a better pose existed, and the search did not find it. In all 30 cases the method knew this, because its own check was below the limit and the search had run. Started even from the true rotation, the search lost it 29 times out of 30. It placed the origin of the part just behind the observed points, and for the bent bracket the origin is not even inside the part. Each start of the search now places the part so that the centre of what the camera would see lies on the centre of the observed points.
 
@@ -90,6 +90,27 @@ Without growing, the looser threshold helps the hidden parts as much, but the ex
 
 On the test split, evaluated once after this choice, the average recall went from 0.873 to 0.878, and from 0.212 to 0.283 on parts less than half visible, where the classical method has 0.342: the gap is smaller but not closed. It rose in all six conditions, by 0.005 to 0.019. The gain over all parts is small, and the 95 % intervals of both runs overlap. Two numbers went down: the mask IoU of the network from 0.917 to 0.907, because the looser masks take in some pixels of neighbouring objects, and the bracket from 0.773 to 0.765. The same masks feed the other three network methods, whose AR changed by at most 0.011 in any condition. The median time went from 1085 to 832 ms; as above, times on this machine vary by several hundred ms between runs.
 
+### Finishing the search with point-to-plane ICP
+
+Of the 10 brackets on the validation split that were still search failures, three already had a pose within 10 % of the diameter among the three finalists of the search. Point-to-point ICP had stopped 6 % to 9 % of the diameter (8 to 12 mm) from the truth, and at that distance a wrong pose explained the depth better (agreement 0.80 against 0.72 in one of them). Started from the true pose, the same ICP stays within 1 %, so the truth was a better minimum that the finish did not reach. A likely reason is that the 1000 model points are sparse, and point-to-point matches move only slowly along the flat faces of the part.
+
+The three finalists are now finished with point-to-plane ICP (Chen and Medioni, 1991): each observed point is pulled onto the tangent plane of its nearest point on the model, using 4000 model samples with the normals of their faces. A test starts 6° and 1 cm away from the true pose of three fully visible brackets: point-to-point ICP stops more than 2 % of the diameter away, point-to-plane within 1 %. `colour-icp` uses the same search, so it gets the same finish.
+
+On the validation split ([`results/finish_ablation.json`](results/finish_ablation.json), `python -m posebench.diagnose finish`):
+
+| Method | Observed points for the finish | AR | Bracket AR | Less than half visible (14) | Median time |
+| --- | --- | --- | --- | --- | --- |
+| `coordinates-depth-search` | none (before) | 0.896 | 0.775 | 0.318 | 893 ms |
+| `coordinates-depth-search` | 200 | **0.926** | 0.878 | 0.330 | 945 ms |
+| `coordinates-depth-search` | 400 | 0.923 | 0.866 | 0.330 | 1027 ms |
+| `coordinates-depth-search` | 1000 | 0.925 | 0.876 | 0.330 | 1071 ms |
+| `colour-icp` | none (before) | 0.783 | 0.446 | 0.228 | 2303 ms |
+| `colour-icp` | 200 | 0.854 | 0.616 | 0.290 | 2542 ms |
+
+200 observed points were chosen: more did not score higher. The gain is larger than the three repaired brackets, because the average recall also rewards poses that are already within 10 % but now a few millimetres closer, on every object. The missed brackets went from 11 to 8: four were repaired (scenes 33, 49, 65, 83) and one new miss (scene 54) is 11.5 % of the diameter off. One block that is 16 % visible is now missed as well.
+
+On the test split, evaluated once after this choice, `coordinates-depth-search` went from 0.878 to 0.914, the bracket from 0.765 to 0.867, and parts less than half visible from 0.283 to 0.361. It rose in all six conditions, by 0.036 to 0.054. `colour-icp` gained more, from 0.799 to 0.885 (0.055 to 0.093 in the six conditions), the bracket from 0.571 to 0.767, and hidden parts from 0.342 to 0.474. Its detection AP moved from 0.635 to 0.647, because it ranks its detections by the agreement of the pose it found. So the improvement of the search narrows the lead of the network on clean images to 0.029, and on hidden parts the classical method is now further ahead. The three network methods without the search did not change. The median time of the search went from 832 to 999 ms and of `colour-icp` from 1923 to 2571 ms; these runs were on a 2.1 GHz Xeon and the earlier ones on a 2.3 GHz Xeon, so only part of that is the finish.
+
 ![Average recall under six conditions](figures/conditions.png)
 
 Noise, blur and darkness change the colour image only. The last two conditions change the depth image only: five times the normal sensor noise, or patches without any reading.
@@ -130,7 +151,7 @@ More detail, including every partial score and the slowest 5 % of the runs, is i
 | [`posebench/runtime.py`](posebench/runtime.py) | The network in PyTorch or ONNX Runtime, with the same output |
 | [`posebench/bop.py`](posebench/bop.py) | Writes splits and results in the format of the BOP challenge |
 | [`posebench/evaluate.py`](posebench/evaluate.py) | Runner, bootstrap intervals, regression check |
-| [`posebench/diagnose.py`](posebench/diagnose.py) | Cause of every missed pose, and the comparisons that chose the search and mask settings |
+| [`posebench/diagnose.py`](posebench/diagnose.py) | Cause of every missed pose, and the comparisons that chose the search, mask and ICP settings |
 
 **Are the metrics right?** They were compared with the reference implementations: 120 random poses against [`bop_toolkit`](https://github.com/thodan/bop_toolkit) and 30 random detection sets against `pycocotools`. The largest difference was 6 × 10⁻¹⁴. The comparison with `pycocotools` is part of the tests.
 
@@ -190,11 +211,12 @@ It then takes part in every table and in the regression check.
 - Network and test data come from the same generator, which favours the network.
 - Each object appears at most once in a scene.
 - The colours of the parts are known to the classical method. With unknown or equal colours it would not work.
-- Times are from one machine (Intel Xeon, 2.3 GHz, two cores) and only show the order of magnitude. The earlier results were measured on a 2.1 GHz Xeon. After the change to the masks the four network methods were measured again; `colour-icp` did not change and was not.
+- Times are from one machine (Intel Xeon, 2.1 GHz, two cores) and only show the order of magnitude. After the point-to-plane finish all five methods were measured again on that machine; the results before it were partly from a 2.3 GHz Xeon.
 
 ## References
 
 - T. Hodaň et al., "BOP Challenge 2020 on 6D Object Localization", *ECCV Workshops*, 2020.
 - T.-Y. Lin et al., "Microsoft COCO: Common Objects in Context", *ECCV*, 2014.
 - Z. Li, G. Wang, X. Ji, "CDPN: Coordinates-Based Disentangled Pose Network", *ICCV*, 2019.
+- Y. Chen, G. Medioni, "Object Modeling by Registration of Multiple Range Images", *ICRA*, 1991.
 - S. Hinterstoisser et al., "Model Based Training, Detection and Pose Estimation of Texture-Less 3D Objects in Heavily Cluttered Scenes", *ACCV*, 2012.
