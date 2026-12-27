@@ -12,7 +12,7 @@ import numpy as np
 
 from .core import render_depth
 from .dataset import CAMERA, box_of, random_rotation
-from .geometry import depth_agreement, icp, pnp, ransac_rigid, rigid
+from .geometry import depth_agreement, icp, plane_icp, pnp, ransac_rigid, rigid
 from .objects import objects
 
 METHODS = {}
@@ -194,10 +194,14 @@ def search(mesh, observed, depth, mask, rotations, finalists=3):
                  iterations=12) for r in rotations]
     tried.sort(key=lambda p: -depth_agreement(mesh, CAMERA, depth, mask, *p))
     finished = [icp(mesh, points, *p) for p in tried[:finalists]]
+    if PLANE_FINISH:
+        dense = observed[::max(1, len(observed) // PLANE_FINISH)]
+        finished = [plane_icp(mesh, dense, *p) for p in finished]
     return max(((depth_agreement(mesh, CAMERA, depth, mask, *p), *p) for p in finished), key=lambda z: z[0])
 
 
 CENTRED_STARTS = True                      # False: the old start, kept for the comparison in ``diagnose ablation``
+PLANE_FINISH = 200                         # observed points for the point-to-plane ICP of the finalists; 0: none
 
 
 def start_translation(mesh, r, guess, observed):

@@ -1,5 +1,6 @@
 import json
 
+import cv2
 import numpy as np
 import pytest
 
@@ -99,6 +100,23 @@ def test_rigid_fits():
     assert np.abs(r - k.rotation).max() < 1e-6
     r, t = icp(mesh, seen, k.rotation, k.translation + .004)
     assert np.linalg.norm(t - k.translation) < .004 * np.sqrt(3)
+
+
+def test_plane_icp_finishes_where_point_to_point_icp_stops():
+    """From 6 degrees and 1 cm off the true pose of a fully visible bracket, point-to-point ICP stops more than 2 % of
+    the diameter away; point-to-plane ICP gets within 1 %."""
+    from posebench.diagnose import pose_error
+    from posebench.geometry import plane_icp
+    mesh = objects()[0]
+    turn = cv2.Rodrigues(np.radians(6) * np.array([1.0, 1, 0]) / np.sqrt(2))[0]
+    for i in (3, 4, 5):
+        s = data.load("val", i)
+        k = next(g for g in s.instances if g.object_id == 1)
+        assert k.visible > .9
+        seen = data.CAMERA.backproject(s.depth)[(s.labels == 1) & (s.depth > 0)]
+        start, truth = (k.rotation @ turn, k.translation + [.01, 0, 0]), (k.rotation, k.translation)
+        assert pose_error(mesh, icp(mesh, seen, *start), truth) > .02
+        assert pose_error(mesh, plane_icp(mesh, seen, *start), truth) < .01
 
 
 def test_too_few_points_give_no_pose():

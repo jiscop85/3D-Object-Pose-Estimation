@@ -6,6 +6,8 @@
     python -m posebench.diagnose starts     start rotations from the network instead of random ones
                                             -> results/start_ablation.json
     python -m posebench.diagnose masks      which pixels the network's masks take in -> results/mask_ablation.json
+    python -m posebench.diagnose finish     point-to-plane ICP for the finalists of the search, for both methods that
+                                            search -> results/finish_ablation.json
 
 A miss is an instance whose estimated pose is 10 % of the object diameter or more away from the truth (ADD, or ADD-S
 for symmetric objects). The estimate and the true pose are both rendered and compared with the depth image, first with
@@ -184,9 +186,34 @@ def mask_ablation(count=100, settings=FOREGROUND):
     return out
 
 
+FINISH = (("coordinates-depth-search", 0), ("coordinates-depth-search", 200), ("coordinates-depth-search", 400),
+          ("coordinates-depth-search", 1000), ("colour-icp", 0), ("colour-icp", 200))
+
+
+def finish_ablation(count=100, settings=FINISH):
+    """Both methods that use ``search``, with and without point-to-plane ICP on up to ``PLANE_FINISH`` observed
+    points for its three finalists, on the validation split. This is where ``PLANE_FINISH`` was chosen."""
+    from . import methods
+    from .evaluate import evaluate
+    keep, out = methods.PLANE_FINISH, []
+    try:
+        for name, points in settings:
+            methods.PLANE_FINISH = points
+            r = evaluate(METHODS[name](), "clean", count, split="val")
+            out.append({"method": name, "plane_points": points, "ar": round(r["ar"], 3),
+                        "add_10": round(r["add_10"], 3),
+                        "by_object": {k: round(v["ar"], 3) for k, v in r["by_object"].items()},
+                        "by_visibility": {k: round(v["ar"], 3) for k, v in r["by_visibility"].items()},
+                        "median_ms": round(r["latency_ms"]["median"])})
+            print(out[-1], flush=True)
+    finally:
+        methods.PLANE_FINISH = keep
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("job", nargs="?", choices=["causes", "ablation", "starts", "masks"], default="causes")
+    ap.add_argument("job", nargs="?", choices=["causes", "ablation", "starts", "masks", "finish"], default="causes")
     ap.add_argument("--method", default="coordinates-depth-search", choices=list(METHODS))
     ap.add_argument("--scenes", type=int, default=100)
     ap.add_argument("--out")
@@ -202,6 +229,9 @@ def main():
         return
     if a.job == "masks":
         write("mask_ablation.json", {"split": "val", "scenes": a.scenes, "runs": mask_ablation(a.scenes)})
+        return
+    if a.job == "finish":
+        write("finish_ablation.json", {"split": "val", "scenes": a.scenes, "runs": finish_ablation(a.scenes)})
         return
     if a.job == "starts":
         write("start_ablation.json", {"split": "val", "scenes": a.scenes, "runs": start_ablation(a.scenes)})
