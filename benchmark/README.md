@@ -24,7 +24,7 @@ A reproducible benchmark for **detection, segmentation and 6D object pose estima
 - **The classical method is a strong baseline.** With the improved search below, `colour-icp` reaches 0.89. Its 95 % interval (0.867–0.901) now overlaps a little with that of the best method (0.898–0.928), so the lead on clean images is small. It needs 2.5 times the time and colours that are known in advance, and it loses much more under colour noise (0.72 against 0.90).
 - **Learning alone is not enough for the pose.** Without that check, the network with ICP puts fewer objects within 10 % of their diameter than the classical method.
 - **Colour alone is hard at this size.** An object covers about 35 pixels, so one pixel of error moves it by centimetres along the viewing direction.
-- **Still open:** objects that are mostly hidden, where the classical method is still better (0.47 against 0.36), and the bracket, which is still the weakest part (0.87).
+- **Still open:** objects that are mostly hidden. On the test split the classical method scores higher (0.47 against 0.36), but on 78 such parts of a larger validation split both score 0.26, and the test difference is within chance (see below). Both are poor there, mostly because the search misses a better pose. The bracket is still the weakest part (0.87).
 
 ### Why the bracket was the weakest part
 
@@ -110,6 +110,30 @@ On the validation split ([`results/finish_ablation.json`](results/finish_ablatio
 200 observed points were chosen: more did not score higher. The gain is larger than the three repaired brackets, because the average recall also rewards poses that are already within 10 % but now a few millimetres closer, on every object. The missed brackets went from 11 to 8: four were repaired (scenes 33, 49, 65, 83) and one new miss (scene 54) is 11.5 % of the diameter off. One block that is 16 % visible is now missed as well.
 
 On the test split, evaluated once after this choice, `coordinates-depth-search` went from 0.878 to 0.914, the bracket from 0.765 to 0.867, and parts less than half visible from 0.283 to 0.361. It rose in all six conditions, by 0.036 to 0.054. `colour-icp` gained more, from 0.799 to 0.885 (0.055 to 0.093 in the six conditions), the bracket from 0.571 to 0.767, and hidden parts from 0.342 to 0.474. Its detection AP moved from 0.635 to 0.647, because it ranks its detections by the agreement of the pose it found. So the improvement of the search narrows the lead of the network on clean images to 0.029, and on hidden parts the classical method is now further ahead. The three network methods without the search did not change. The median time of the search went from 832 to 999 ms and of `colour-icp` from 1923 to 2571 ms; these runs were on a 2.1 GHz Xeon and the earlier ones on a 2.3 GHz Xeon, so only part of that is the finish.
+
+### Is the classical method really better on mostly hidden parts?
+
+The table below says it is (0.474 against 0.361 on the test split), but only 46 test parts and 14 of the first 100 validation scenes are less than half visible. The validation split was therefore grown to 500 scenes (data version 2, see below), which gives 78 such parts, and both methods that search were run on all of it, one row per part ([`results/hidden.json`](results/hidden.json), `python -m posebench.diagnose hidden`). The difference is paired: both methods on the same parts, with a 95 % interval from resampling whole scenes.
+
+| Split | Visible share | Parts | `coordinates-depth-search` | `colour-icp` | Difference (95 % interval) |
+| --- | --- | --- | --- | --- | --- |
+| validation, 500 scenes | 10 %–50 % | 78 | 0.259 | 0.259 | 0.000 (−0.075 to 0.068) |
+| validation, 500 scenes | 50 %–90 % | 151 | 0.820 | 0.739 | 0.081 (0.022 to 0.141) |
+| validation, 500 scenes | 90 %–100 % | 1260 | 0.966 | 0.915 | 0.051 (0.039 to 0.064) |
+| test, 300 scenes (reported only) | 10 %–50 % | 46 | 0.361 | 0.474 | −0.112 (−0.249 to 0.027) |
+
+On the larger validation split the two methods are equal on mostly hidden parts, and on the test split the interval of the difference includes zero. So the lead of the classical method on these parts is not shown by the data: with 46 parts it can be chance. What is shown is that both are poor there: about one in four. The test run of this job reproduces the published test numbers exactly (0.361 and 0.474), so the two ways of counting agree.
+
+Where the parts are lost, on the validation split (a miss is 10 % of the diameter or more):
+
+| | `coordinates-depth-search` | `colour-icp` |
+| --- | --- | --- |
+| misses of the 78 mostly hidden parts | 47 | 51 |
+| of these, segmentation (mask covers less than half of the part) | 20 | 28 |
+| of these, search (the true pose explains the depth clearly better) | 27 | 23 |
+| sensor noise, resolution or ambiguous view | 0 | 0 |
+
+The network's masks are already better than the colour masks on these parts (22 against 30 masks below half of the part). The largest single cause is now the search: 27 parts where a better pose existed. By object the picture is mixed and each group is small (14 to 30 parts): the network is ahead on the bracket (0.114 against 0.046) and the block, the classical method on the pin (0.685 against 0.468). The earlier sections chose their settings on the first 100 validation scenes; they are unchanged and still reproduce with `--scenes 100`.
 
 ![Average recall under six conditions](figures/conditions.png)
 

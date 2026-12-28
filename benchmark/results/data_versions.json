@@ -26,7 +26,7 @@
   {
    "version": 2,
    "date": "2026-12-28",
-   "commit": "this commit",
+   "commit": "a891043",
    "change": "The validation split grows from 100 to 500 scenes, so that parts less than half visible can be studied on it (14 of them in 100 scenes, too few to choose anything). Its first 100 scenes are unchanged (checksum of the first 100 = version 1). Test and training scenes are unchanged, so test scores of version 1 remain comparable.",
    "splits": {
     "test": {
