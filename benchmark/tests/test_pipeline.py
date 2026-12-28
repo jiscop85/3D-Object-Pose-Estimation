@@ -62,16 +62,17 @@ def test_grown_validation_split_keeps_its_first_scenes():
 def test_changed_data_without_a_new_version_is_refused():
     manifest = json.loads((RESULTS / "manifest.json").read_text())
     versions = json.loads((RESULTS / "data_versions.json").read_text())
+    n = len(versions["versions"]) + 1                                   # the next version
     changed = {**manifest, "val": {**manifest["val"], "sha256": "0" * 64}}
     assert any("val differs" in p for p in ev.version_problems(changed, versions))
     splits = {**versions["versions"][-1]["splits"], "val": changed["val"]}
-    added = {"versions": versions["versions"] + [{"version": 2, "change": "new val scenes", "splits": splits}]}
-    assert ev.version_problems(changed, added, version=2) == []
+    added = {"versions": versions["versions"] + [{"version": n, "change": "new val scenes", "splits": splits}]}
+    assert ev.version_problems(changed, added, version=n) == []
     assert ev.version_problems(changed, added) != []                     # the code must name the new version too
-    same = {"versions": versions["versions"] + [{**versions["versions"][-1], "version": 2}]}
-    assert "version 2 changes no split" in ev.version_problems(manifest, same, version=2)
-    silent = {"versions": [{**added["versions"][0], "change": ""}, added["versions"][1]]}
-    assert "version 1 says nothing about what changed" in ev.version_problems(changed, silent, version=2)
+    same = {"versions": versions["versions"] + [{**versions["versions"][-1], "version": n}]}
+    assert f"version {n} changes no split" in ev.version_problems(manifest, same, version=n)
+    silent = {"versions": [{**added["versions"][0], "change": ""}, *added["versions"][1:]]}
+    assert "version 1 says nothing about what changed" in ev.version_problems(changed, silent, version=n)
 
 
 def test_check_refuses_scores_from_other_data():

@@ -126,7 +126,7 @@ def version_problems(manifest, versions, version=DATA_VERSION):
 def same_scenes(a, b, versions, split="test"):
     """Whether data versions a and b have the same scenes in ``split``: scores measured on either can be compared."""
     sha = {v["version"]: v["splits"].get(split, {}).get("sha256") for v in versions["versions"]}
-    return a in sha and b in sha and sha[a] is not None and sha[a] == sha[b]
+    return a == b or (a in sha and b in sha and sha[a] is not None and sha[a] == sha[b])
 
 
 def versions():
