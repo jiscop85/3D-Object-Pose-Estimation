@@ -7,11 +7,16 @@ Each step is one meaningful change with its test. No commits for the sake of a c
 - [x] C++ core, metrics checked against bop_toolkit and pycocotools, seeded data, network, classical baseline, dashboard, CI
 - [x] Search from several rotations where the rendered pose does not explain the depth: AR 0.70 -> 0.80 on `test`
 - [x] The bracket is still the weakest object; find out why: neither ambiguous views nor resolution, but the search (start translation). Fixed: bracket AR 0.570 -> 0.702 on `test`, all methods 0.801 -> 0.855
-- [ ] The remaining bracket misses (19 of 72 on `val`) are still search failures: better start rotations, e.g. from the network's coordinates, instead of more of them
+- [x] The remaining bracket misses (19 of 72 on `val`) are still search failures: 10 of the 160 start rotations now come from the network's matches. `val` AR 0.856 -> 0.887, missed brackets 20 -> 12; `test` AR 0.855 -> 0.873, bracket 0.702 -> 0.773 (branch `feat/network-starts`)
+- [x] Parts less than half visible: the network's masks missed most of them. Masks now grow into pixels with background probability below 0.8 where they touch the strict mask. `val` AR 0.887 -> 0.896, segmentation misses 10 -> 6; `test` AR 0.873 -> 0.878, hidden parts 0.212 -> 0.283 (classical 0.342) (branch `feat/network-starts`)
+- [x] 3 of the 10 remaining bracket search failures had the right pose among the finalists, but point-to-point ICP stopped 8-12 mm short. Finalists are now finished with point-to-plane ICP, in both methods that search. `val` AR 0.896 -> 0.926, missed brackets 11 -> 8; `test` AR 0.878 -> 0.914, bracket 0.765 -> 0.867; colour-icp 0.799 -> 0.885 (branch `feat/network-starts`)
+- [x] Is the classical method really ahead on hidden parts (0.47 against 0.36 on `test`, 46 parts)? `val` grown to 500 scenes (data version 2, first 100 unchanged): on its 78 hidden parts both score 0.259, paired difference 0.000 (-0.075 to 0.068); on `test` -0.112 (-0.249 to 0.027), within chance. Both are poor there; misses of the search method: 27 search, 20 segmentation (branch `feat/network-starts`)
+- [ ] Hidden parts, search failures: 27 of the 78 on the 500-scene `val` had a better pose that the search did not find; the pin is the clearest group where the classical method is ahead (0.685 against 0.468, 16 parts)
+- [ ] 7 brackets on the first 100 `val` scenes are still search failures; the looser masks still cost mask IoU (0.917 -> 0.907)
 - [x] BOP-format writer (`scene_gt.json`, `scene_camera.json`, results CSV), tested against `bop_toolkit`
 - [x] ONNX export of the network with equal outputs, and its latency as a second hardware/runtime target in the dashboard
 - [x] Depth degradation conditions (missing patches, stronger noise)
-- [ ] Data versioning: a changelog of split versions, checked together with the checksums
+- [x] Data versioning: `results/data_versions.json`, checked together with the checksums; published scores name their data version
 
 ## 2. ROS 2 pick-and-place in simulation (starts after 1; new repository only if the owner creates it)
 - [ ] C++ behaviour tree or state machine core without ROS dependency, with unit tests

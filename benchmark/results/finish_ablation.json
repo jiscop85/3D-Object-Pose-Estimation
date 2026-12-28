@@ -1,0 +1,114 @@
+{
+ "split": "val",
+ "scenes": 100,
+ "runs": [
+  {
+   "method": "coordinates-depth-search",
+   "plane_points": 0,
+   "ar": 0.896,
+   "add_10": 0.941,
+   "by_object": {
+    "bracket": 0.775,
+    "pin": 0.962,
+    "block": 0.896,
+    "flange": 0.953
+   },
+   "by_visibility": {
+    "10%-50%": 0.318,
+    "50%-90%": 0.791,
+    "90%-100%": 0.942
+   },
+   "median_ms": 893
+  },
+  {
+   "method": "coordinates-depth-search",
+   "plane_points": 200,
+   "ar": 0.926,
+   "add_10": 0.948,
+   "by_object": {
+    "bracket": 0.878,
+    "pin": 0.962,
+    "block": 0.904,
+    "flange": 0.962
+   },
+   "by_visibility": {
+    "10%-50%": 0.33,
+    "50%-90%": 0.831,
+    "90%-100%": 0.972
+   },
+   "median_ms": 945
+  },
+  {
+   "method": "coordinates-depth-search",
+   "plane_points": 400,
+   "ar": 0.923,
+   "add_10": 0.941,
+   "by_object": {
+    "bracket": 0.866,
+    "pin": 0.962,
+    "block": 0.904,
+    "flange": 0.961
+   },
+   "by_visibility": {
+    "10%-50%": 0.33,
+    "50%-90%": 0.831,
+    "90%-100%": 0.968
+   },
+   "median_ms": 1027
+  },
+  {
+   "method": "coordinates-depth-search",
+   "plane_points": 1000,
+   "ar": 0.925,
+   "add_10": 0.945,
+   "by_object": {
+    "bracket": 0.876,
+    "pin": 0.962,
+    "block": 0.904,
+    "flange": 0.961
+   },
+   "by_visibility": {
+    "10%-50%": 0.33,
+    "50%-90%": 0.831,
+    "90%-100%": 0.971
+   },
+   "median_ms": 1071
+  },
+  {
+   "method": "colour-icp",
+   "plane_points": 0,
+   "ar": 0.783,
+   "add_10": 0.852,
+   "by_object": {
+    "bracket": 0.446,
+    "pin": 0.958,
+    "block": 0.821,
+    "flange": 0.909
+   },
+   "by_visibility": {
+    "10%-50%": 0.228,
+    "50%-90%": 0.77,
+    "90%-100%": 0.816
+   },
+   "median_ms": 2303
+  },
+  {
+   "method": "colour-icp",
+   "plane_points": 200,
+   "ar": 0.854,
+   "add_10": 0.883,
+   "by_object": {
+    "bracket": 0.616,
+    "pin": 0.968,
+    "block": 0.892,
+    "flange": 0.939
+   },
+   "by_visibility": {
+    "10%-50%": 0.29,
+    "50%-90%": 0.854,
+    "90%-100%": 0.886
+   },
+   "median_ms": 2542
+  }
+ ]
+}

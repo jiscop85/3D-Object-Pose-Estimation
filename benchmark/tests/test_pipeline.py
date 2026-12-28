@@ -1,5 +1,6 @@
 import json
 
+import cv2
 import numpy as np
 import pytest
 
@@ -44,6 +45,47 @@ def test_splits_match_the_published_checksums():
     assert now["mean_rgb"] == pytest.approx(manifest["val"]["mean_rgb"], abs=.02)
 
 
+def test_changelog_of_the_data_fits_the_checksums_and_the_results():
+    manifest = json.loads((RESULTS / "manifest.json").read_text())
+    versions = json.loads((RESULTS / "data_versions.json").read_text())
+    assert ev.version_problems(manifest, versions) == []
+    for name in ("benchmark.json", "reference.json"):          # published scores name data with today's test scenes
+        assert ev.same_scenes(json.loads((RESULTS / name).read_text())["data_version"], data.DATA_VERSION, versions)
+
+
+def test_grown_validation_split_keeps_its_first_scenes():
+    """Version 2 added validation scenes; the first 100, on which the earlier ablations ran, are those of version 1."""
+    first = json.loads((RESULTS / "data_versions.json").read_text())["versions"][0]["splits"]["val"]
+    assert data.checksum("val", first["scenes"])["sha256"] == first["sha256"]
+
+
+def test_changed_data_without_a_new_version_is_refused():
+    manifest = json.loads((RESULTS / "manifest.json").read_text())
+    versions = json.loads((RESULTS / "data_versions.json").read_text())
+    n = len(versions["versions"]) + 1                                   # the next version
+    changed = {**manifest, "val": {**manifest["val"], "sha256": "0" * 64}}
+    assert any("val differs" in p for p in ev.version_problems(changed, versions))
+    splits = {**versions["versions"][-1]["splits"], "val": changed["val"]}
+    added = {"versions": versions["versions"] + [{"version": n, "change": "new val scenes", "splits": splits}]}
+    assert ev.version_problems(changed, added, version=n) == []
+    assert ev.version_problems(changed, added) != []                     # the code must name the new version too
+    same = {"versions": versions["versions"] + [{**versions["versions"][-1], "version": n}]}
+    assert f"version {n} changes no split" in ev.version_problems(manifest, same, version=n)
+    silent = {"versions": [{**added["versions"][0], "change": ""}, *added["versions"][1:]]}
+    assert "version 1 says nothing about what changed" in ev.version_problems(changed, silent, version=n)
+
+
+def test_check_refuses_scores_from_other_data():
+    reference = json.loads((RESULTS / "reference.json").read_text())
+    assert ev.compare({**reference, "data_version": data.DATA_VERSION + 1}, reference)
+    versions = json.loads((RESULTS / "data_versions.json").read_text())
+    one, two = versions["versions"][:2]
+    assert ev.compare({**reference, "data_version": 2}, {**reference, "data_version": 1}, changelog=versions) == []
+    other = {**two, "splits": {**two["splits"], "test": {**two["splits"]["test"], "sha256": "0" * 64}}}
+    changed = {"versions": [one, other]}                                 # a version 2 with other test scenes
+    assert ev.compare({**reference, "data_version": 2}, {**reference, "data_version": 1}, changelog=changed)
+
+
 # ---------------------------------------------------------------- geometry
 def true_matches(i=0):
     s = data.load("val", i)
@@ -71,6 +113,23 @@ def test_rigid_fits():
     assert np.abs(r - k.rotation).max() < 1e-6
     r, t = icp(mesh, seen, k.rotation, k.translation + .004)
     assert np.linalg.norm(t - k.translation) < .004 * np.sqrt(3)
+
+
+def test_plane_icp_finishes_where_point_to_point_icp_stops():
+    """From 6 degrees and 1 cm off the true pose of a fully visible bracket, point-to-point ICP stops more than 2 % of
+    the diameter away; point-to-plane ICP gets within 1 %."""
+    from posebench.diagnose import pose_error
+    from posebench.geometry import plane_icp
+    mesh = objects()[0]
+    turn = cv2.Rodrigues(np.radians(6) * np.array([1.0, 1, 0]) / np.sqrt(2))[0]
+    for i in (3, 4, 5):
+        s = data.load("val", i)
+        k = next(g for g in s.instances if g.object_id == 1)
+        assert k.visible > .9
+        seen = data.CAMERA.backproject(s.depth)[(s.labels == 1) & (s.depth > 0)]
+        start, truth = (k.rotation @ turn, k.translation + [.01, 0, 0]), (k.rotation, k.translation)
+        assert pose_error(mesh, icp(mesh, seen, *start), truth) > .02
+        assert pose_error(mesh, plane_icp(mesh, seen, *start), truth) < .01
 
 
 def test_too_few_points_give_no_pose():
@@ -156,6 +215,20 @@ def test_search_repairs_poses_that_do_not_explain_the_depth():
                     objects()[e.object_id - 1], data.CAMERA, s.depth, e.mask, e.rotation, e.translation))
         total[name] = np.mean(scores)
     assert total["coordinates-depth-search"] > total["coordinates-depth-icp"] + .05
+
+
+def test_looser_masks_only_extend_the_strict_mask():
+    from posebench.methods import grow, object_labels
+    p = np.zeros((5, 1, 6))                                            # five classes, background first; one row
+    p[0, 0], p[1, 0] = [.2, .9, .6, .2, .6, .6], [.8, .1, .4, .8, .4, .4]
+    assert object_labels(p).ravel().tolist() == [1, 0, 0, 1, 0, 0]          # the most likely class
+    loose = object_labels(p, .3) == 1
+    assert loose.ravel().tolist() == [True, False, True, True, True, True]
+    assert (object_labels(p, .5) == object_labels(p)).all()
+    seed = object_labels(p) == 1
+    seed[0, 0] = False                                                 # the strict mask: only pixel 3
+    assert grow(seed, loose).ravel().tolist() == [False, False, True, True, True, True]
+    assert grow(np.zeros_like(seed), loose).sum() == 0                  # nothing to grow from
 
 
 def test_onnx_and_torch_give_the_same_answer(tmp_path):

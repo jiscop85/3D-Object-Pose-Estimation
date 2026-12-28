@@ -58,6 +58,25 @@ def icp(mesh, observed, r, t, iterations=20, keep=.9):
     return r, t
 
 
+def plane_icp(mesh, observed, r, t, iterations=20, keep=.9):
+    """ICP that minimises the distance of each observed point to the tangent plane of its nearest model point (Chen
+    and Medioni, 1991), on the denser samples of ``mesh.surface``. Point-to-point ICP slides slowly along flat faces
+    and can stop several millimetres from the truth; this one converges in a few rounds once it is near."""
+    points, normals = mesh.surface
+    for _ in range(iterations):
+        local = (observed - t) @ r                                  # observed points in the object frame
+        d, i = nearest(local, points)
+        good = d <= np.quantile(d, keep)
+        p, q, n = local[good], points[i[good]], normals[i[good]]
+        # small rotation w and shift u of the points so that (p + w x p + u - q) . n = 0, in the least-squares sense
+        x = np.linalg.lstsq(np.hstack([np.cross(p, n), n]), -((p - q) * n).sum(1), rcond=None)[0]
+        moved = cv2.Rodrigues(x[:3])[0]                             # local -> moved @ local + u
+        r, t = r @ moved.T, t - r @ moved.T @ x[3:]
+        if np.linalg.norm(x) < 1e-6:
+            break
+    return r, t
+
+
 def depth_agreement(mesh, camera, depth, mask, r, t, tolerance=.006):
     """Share of pixels, in the mask or in the rendered object, where the depths agree. Hidden parts do not count."""
     d = render_depth(mesh, r, t, camera)

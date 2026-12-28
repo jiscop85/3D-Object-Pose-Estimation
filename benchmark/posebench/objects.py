@@ -1,6 +1,6 @@
 """Test objects: simple machine parts with exactly known geometry and symmetry. Units: metres."""
 from dataclasses import dataclass, field
-from functools import lru_cache
+from functools import cached_property, lru_cache
 
 import numpy as np
 
@@ -56,14 +56,22 @@ class Mesh:
         n = np.cross(b - a, c - a)
         return n / np.linalg.norm(n, axis=1, keepdims=True)
 
+    @cached_property
+    def surface(self):
+        """4000 surface samples and the normal of the face each lies on, for point-to-plane ICP. Kept apart from
+        ``points``, which the metrics use."""
+        points, face = sample_surface(self.vertices, self.faces, 4000, seed=1, with_faces=True)
+        return points, self.normals()[face]
 
-def sample_surface(vertices, faces, n, seed=0):
+
+def sample_surface(vertices, faces, n, seed=0, with_faces=False):
     rng = np.random.default_rng(seed)
     a, b, c = (vertices[faces[:, i]] for i in range(3))
     area = np.linalg.norm(np.cross(b - a, c - a), axis=1)
     i = rng.choice(len(faces), n, p=area / area.sum())
     u, v = np.sqrt(rng.random(n))[:, None], rng.random(n)[:, None]
-    return (1 - u) * a[i] + u * (1 - v) * b[i] + u * v * c[i]
+    points = (1 - u) * a[i] + u * (1 - v) * b[i] + u * v * c[i]
+    return (points, i) if with_faces else points
 
 
 def rot_z(a):
