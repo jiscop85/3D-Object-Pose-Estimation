@@ -8,6 +8,8 @@
     python -m posebench.diagnose masks      which pixels the network's masks take in -> results/mask_ablation.json
     python -m posebench.diagnose finish     point-to-plane ICP for the finalists of the search, for both methods that
                                             search -> results/finish_ablation.json
+    python -m posebench.diagnose hidden     both methods that search on parts less than half visible, on all 500
+                                            validation scenes, with the cause of each miss -> results/hidden.json
 
 A miss is an instance whose estimated pose is 10 % of the object diameter or more away from the truth (ADD, or ADD-S
 for symmetric objects). The estimate and the true pose are both rendered and compared with the depth image, first with
@@ -32,7 +34,7 @@ import numpy as np
 from .dataset import CAMERA, load, make_scene, scene_seed
 from .geometry import depth_agreement
 from .methods import METHODS
-from .metrics import add, add_s, mask_iou
+from .metrics import MISSED, add, add_s, mask_iou, pose_errors, recalls
 from .objects import objects
 
 CAUSES = ("segmentation", "search", "sensor noise", "resolution", "ambiguous view")
@@ -228,14 +230,96 @@ def finish_ablation(count=100, settings=FINISH):
     return out
 
 
+HIDDEN = .5                    # parts with a smaller visible share count as mostly hidden
+
+
+def instance_rows(method, count, split="val", hidden=HIDDEN):
+    """One row per true instance with its average recall, as in ``evaluate``; the misses of mostly hidden parts
+    (ADD(-S) of 10 % or more) also get their cause."""
+    rows = []
+    for i in range(count):
+        s = load(split, i)
+        estimates, views = {e.object_id: e for e in method(s.rgb, s.depth)}, None
+        for g in s.instances:
+            mesh, e = objects()[g.object_id - 1], estimates.get(g.object_id)
+            found = e is not None and e.rotation is not None
+            est, gt = (e.rotation, e.translation) if found else None, (g.rotation, g.translation)
+            row = {"scene": i, "object": mesh.name, "visible": round(g.visible, 3),
+                   "iou": round(mask_iou(e.mask, s.labels == g.object_id), 3) if e else 0.0,
+                   "ar": round(recalls(pose_errors(mesh, CAMERA, s.depth, est, gt) if found else MISSED)["ar"], 4)}
+            if g.visible < hidden and (not found or pose_error(mesh, est, gt) >= .1):
+                if views is None:
+                    seed, big = scene_seed(split, i), scaled(CAMERA)
+                    views = ((CAMERA, make_scene(seed, noise=False)), (big, make_scene(seed, big, noise=False)))
+                row["cause"] = cause(mesh, g.object_id, e, s, views)
+            rows.append(row)
+    return rows
+
+
+def paired_interval(a, b, keep, repeats=2000):
+    """Mean difference of the average recall of two methods on the same instances, and its 95 % interval from
+    resampling whole scenes."""
+    pairs = [(x["scene"], x["ar"] - y["ar"]) for x, y in zip(a, b) if keep(x)]
+    scenes = sorted({s for s, _ in pairs})
+    total = np.array([sum(d for s, d in pairs if s == k) for k in scenes])
+    count = np.array([sum(s == k for s, _ in pairs) for k in scenes])
+    i = np.random.default_rng(0).integers(len(scenes), size=(repeats, len(scenes)))
+    return float(total.sum() / count.sum()), np.percentile(total[i].sum(1) / count[i].sum(1), [2.5, 97.5]).tolist()
+
+
+def mean_ar(rows):
+    return round(float(np.mean([r["ar"] for r in rows])), 3) if rows else None
+
+
+def hidden_summary(runs, hidden=HIDDEN):
+    """Average recall by visibility and, for the mostly hidden parts, by object and by cause of the misses."""
+    bands = {"10%-50%": lambda r: r["visible"] < hidden, "50%-90%": lambda r: hidden <= r["visible"] < .9,
+             "90%-100%": lambda r: r["visible"] >= .9, "all": lambda r: True}
+    out = {}
+    for name, rows in runs.items():
+        mine = [r for r in rows if r["visible"] < hidden]
+        out[name] = {"ar": {k: mean_ar([r for r in rows if f(r)]) for k, f in bands.items()},
+                     "instances": {k: sum(map(f, rows)) for k, f in bands.items()},
+                     "hidden_by_object": {m.name: mean_ar([r for r in mine if r["object"] == m.name])
+                                          for m in objects()},
+                     "hidden_causes": {c: sum(r.get("cause") == c for r in mine) for c in CAUSES},
+                     "hidden_mask_below_half": sum(r["iou"] < .5 for r in mine)}
+    a, b = runs.values()
+    for k, f in bands.items():
+        d, ci = paired_interval(a, b, f)
+        out.setdefault("difference", {})[k] = {"mean": round(d, 3), "interval": [round(x, 3) for x in ci]}
+    return out
+
+
+def hidden_parts(count, split="val", names=("coordinates-depth-search", "colour-icp")):
+    runs = {}
+    for name in names:
+        runs[name] = instance_rows(METHODS[name](), count, split)
+        print(name, sum(r["visible"] < HIDDEN for r in runs[name]), "mostly hidden parts", flush=True)
+    return {"split": split, "scenes": count, "summary": hidden_summary(runs), "instances": runs}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("job", nargs="?", choices=["causes", "ablation", "starts", "masks", "finish"], default="causes")
+    ap.add_argument("job", nargs="?", default="causes",
+                    choices=["causes", "ablation", "starts", "masks", "finish", "hidden"])
     ap.add_argument("--method", default="coordinates-depth-search", choices=list(METHODS))
-    ap.add_argument("--scenes", type=int, default=100)
+    ap.add_argument("--scenes", type=int, help="default: 100; for hidden, the whole split")
+    ap.add_argument("--split", choices=["val", "test"], default="val",
+                    help="hidden only; test is for reporting a choice already made, never for making one")
     ap.add_argument("--out")
     a = ap.parse_args()
+    from .dataset import SPLITS
     from .evaluate import RESULTS
+    if a.job == "hidden":
+        out = a.out or RESULTS / ("hidden.json" if a.split == "val" else f"hidden_{a.split}.json")
+        data = hidden_parts(a.scenes or SPLITS[a.split][0], a.split)
+        print(json.dumps(data["summary"], indent=1))
+        with open(out, "w") as f:
+            json.dump(data, f, indent=1)
+            f.write("\n")
+        return
+    a.scenes = a.scenes or 100
 
     def write(name, data):
         with open(a.out or RESULTS / name, "w") as f:

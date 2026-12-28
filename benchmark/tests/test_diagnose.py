@@ -142,3 +142,22 @@ def test_network_starts_do_not_add_to_the_budget(monkeypatch):
         s = data.load("val", i)
         net(s.rgb, s.depth)
     assert seen and all(n == methods.CoordinatesDepthSearch.starts for n in seen)
+
+
+def test_instance_rows_give_the_average_recall_of_evaluate():
+    from posebench.evaluate import evaluate
+    method = methods.METHODS["coordinates-depth"]()
+    rows = dg.instance_rows(method, 4)
+    assert np.mean([r["ar"] for r in rows]) == pytest.approx(evaluate(method, "clean", 4, split="val")["ar"], abs=1e-3)
+    assert all(r["visible"] < dg.HIDDEN for r in rows if "cause" in r)
+
+
+def test_paired_interval_of_the_difference():
+    a = [{"scene": i // 2, "visible": .3, "ar": .5 + .1 * (i % 3)} for i in range(40)]
+    same, ci = dg.paired_interval(a, a, lambda r: True)
+    assert same == 0 and ci == [0, 0]
+    better = [{**r, "ar": r["ar"] + .2} for r in a]
+    d, ci = dg.paired_interval(better, a, lambda r: True)
+    assert d == pytest.approx(.2) and ci == pytest.approx([.2, .2])
+    d, ci = dg.paired_interval(better, a, lambda r: r["scene"] < 5)        # only the instances that are kept count
+    assert d == pytest.approx(.2)
