@@ -190,8 +190,8 @@ def search(mesh, observed, depth, mask, rotations, finalists=3):
     points = observed[::max(1, len(observed) // 120)]
     centre = np.median(points, 0)
     centre = centre * (1 + .2 * mesh.diameter / np.linalg.norm(centre))                    # the surface is in front
-    tried = [icp(mesh, points, r, start_translation(mesh, r, centre, points) if CENTRED_STARTS else centre,
-                 iterations=12) for r in rotations]
+    tried = [icp(mesh, points, r, t, iterations=12) for r in rotations
+             for t in (start_translations(mesh, r, centre, points, mask) if CENTRED_STARTS else [centre])]
     tried.sort(key=lambda p: -depth_agreement(mesh, CAMERA, depth, mask, *p))
     finished = [icp(mesh, points, *p) for p in tried[:finalists]]
     if PLANE_FINISH:
@@ -202,17 +202,40 @@ def search(mesh, observed, depth, mask, rotations, finalists=3):
 
 CENTRED_STARTS = True                      # False: the old start, kept for the comparison in ``diagnose ablation``
 PLANE_FINISH = 200                         # observed points for the point-to-plane ICP of the finalists; 0: none
+HIDDEN_OFFSETS = 8                         # more start translations where the part looks mostly hidden; 0: none
+HIDDEN_RATIO = 1.5                         # ... that is, where it would cover this many times the pixels of its mask
 
 
 def start_translation(mesh, r, guess, observed):
     """Where to put the object for an ICP start with rotation r: so that the part of it the camera would see has its
     centre on the centre of the observed points. The origin of a part is not on its surface, and for a bent part like
     the bracket it is not even inside it, so placing the origin near the points starts ICP far from the truth."""
+    return start_translations(mesh, r, guess, observed)[0]
+
+
+def start_translations(mesh, r, guess, observed, mask=None, offsets=None, ratio=None):
+    """``start_translation`` first. Where the whole visible side of the part would cover ``ratio`` times the pixels of
+    its mask or more, the observed points are only a piece of it, and which piece the image does not say: the centre
+    of the piece is then also put on ``offsets`` points of the visible side, spread as far apart as possible."""
+    offsets = HIDDEN_OFFSETS if offsets is None else offsets
+    ratio = HIDDEN_RATIO if ratio is None else ratio
     d = render_depth(mesh, r, guess, CAMERA)
     if not (d > 0).any():
-        return guess
+        return [guess]
     seen = (CAMERA.backproject(d)[d > 0] - guess) @ r                   # the visible surface, in the object frame
-    return observed.mean(0) - r @ seen.mean(0)
+    out = [observed.mean(0) - r @ seen.mean(0)]
+    if offsets and mask is not None and (d > 0).sum() >= ratio * max(mask.sum(), 1):
+        out += [observed.mean(0) - r @ q for q in spread(seen, offsets)]
+    return out
+
+
+def spread(points, count):
+    """``count`` of the points, each as far as possible from those chosen before (farthest point sampling)."""
+    chosen, distance = [0], np.linalg.norm(points - points[0], axis=1)
+    for _ in range(min(count, len(points)) - 1):
+        chosen.append(int(distance.argmax()))
+        distance = np.minimum(distance, np.linalg.norm(points - points[chosen[-1]], axis=1))
+    return points[chosen]
 
 
 def refine(mesh, observed, r, t, limit=400):
