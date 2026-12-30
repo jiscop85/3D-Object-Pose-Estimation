@@ -218,3 +218,36 @@ def test_paired_interval_of_the_difference():
     assert d == pytest.approx(.2) and ci == pytest.approx([.2, .2])
     d, ci = dg.paired_interval(better, a, lambda r: r["scene"] < 5)        # only the instances that are kept count
     assert d == pytest.approx(.2)
+
+
+def test_pieces_start_with_the_largest_and_leave_out_small_ones():
+    mask = np.zeros((10, 30), bool)
+    mask[1:4, 1:4] = True                                              # 9 pixels
+    mask[1:6, 10:15] = True                                            # 25 pixels, the largest
+    mask[1:5, 20:25] = True                                            # 20 pixels
+    mask[8, 28] = True                                                 # 1 pixel
+    parts = methods.pieces(mask, 2, least=5)
+    assert [p.sum() for p in parts] == [25, 20, 9]
+    assert (parts[0] == methods.largest_part(mask)).all()
+    assert [p.sum() for p in methods.pieces(mask, 2, least=10)] == [25, 20]
+    assert [p.sum() for p in methods.pieces(mask, 0)] == [25]
+    assert methods.pieces(np.zeros_like(mask), 2)[0].sum() == 0
+
+
+def hit(name, scene, object_id):
+    s = data.load("val", scene)
+    g = next(g for g in s.instances if g.object_id == object_id)
+    e = next((e for e in methods.METHODS[name]()(s.rgb, s.depth) if e.object_id == object_id), None)
+    return e is not None and e.rotation is not None and dg.pose_error(
+        objects()[object_id - 1], (e.rotation, e.translation), (g.rotation, g.translation)) < .1
+
+
+@pytest.mark.parametrize("name, scene, object_id", [("coordinates-depth-search", 316, 2),
+                                                    ("coordinates-depth-search", 322, 4), ("colour-icp", 282, 4)])
+def test_a_part_is_found_in_a_smaller_piece_of_its_mask(name, scene, object_id, monkeypatch):
+    """Parts whose largest mask piece is not the part but a distractor box of similar colour (validation scenes 316:
+    the pin, 44 % visible; 322: the flange, 49 % visible; 282: the flange, fully visible, for the classical method).
+    Their pose is found only when the next piece is tried too."""
+    assert hit(name, scene, object_id)
+    monkeypatch.setattr(methods, "OTHER_PIECES", 0)
+    assert not hit(name, scene, object_id)
