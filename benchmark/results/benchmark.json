@@ -944,280 +944,280 @@
    "conditions": {
     "clean": {
      "instances": 891,
-     "ap": 0.8609,
-     "ap50": 0.9374,
-     "miou": 0.9069,
-     "ar": 0.9293,
-     "ar_vsd": 0.9354,
-     "ar_mssd": 0.9343,
-     "ar_mspd": 0.9183,
-     "add_10": 0.9439,
+     "ap": 0.8704,
+     "ap50": 0.9466,
+     "miou": 0.9212,
+     "ar": 0.9397,
+     "ar_vsd": 0.946,
+     "ar_mssd": 0.9446,
+     "ar_mspd": 0.9285,
+     "add_10": 0.9551,
      "latency_ms": {
-      "median": 1779.7338,
-      "p95": 10007.9919
+      "median": 1671.6074,
+      "p95": 10683.4919
      },
      "ar_interval": [
-      0.9144,
-      0.9425
+      0.9262,
+      0.9516
      ],
      "by_object": {
       "bracket": {
-       "ar": 0.8913,
+       "ar": 0.9061,
        "instances": 231
       },
       "pin": {
-       "ar": 0.9578,
+       "ar": 0.9535,
        "instances": 233
       },
       "block": {
-       "ar": 0.9406,
+       "ar": 0.9596,
        "instances": 208
       },
       "flange": {
-       "ar": 0.9286,
+       "ar": 0.9415,
        "instances": 219
       }
      },
      "by_visibility": {
       "10%-50%": {
-       "ar": 0.508,
+       "ar": 0.5819,
        "instances": 46
       },
       "50%-90%": {
-       "ar": 0.886,
+       "ar": 0.8969,
        "instances": 92
       },
       "90%-100%": {
-       "ar": 0.9604,
+       "ar": 0.9668,
        "instances": 753
       }
      }
     },
     "noise": {
      "instances": 891,
-     "ap": 0.7885,
-     "ap50": 0.912,
-     "miou": 0.8721,
-     "ar": 0.908,
-     "ar_vsd": 0.9158,
-     "ar_mssd": 0.9138,
-     "ar_mspd": 0.8943,
-     "add_10": 0.927,
+     "ap": 0.7977,
+     "ap50": 0.9217,
+     "miou": 0.8882,
+     "ar": 0.9172,
+     "ar_vsd": 0.9251,
+     "ar_mssd": 0.9229,
+     "ar_mspd": 0.9035,
+     "add_10": 0.9371,
      "latency_ms": {
-      "median": 2077.4678,
-      "p95": 10226.6857
+      "median": 2078.7174,
+      "p95": 11742.7825
      },
      "ar_interval": [
-      0.8925,
-      0.9224
+      0.902,
+      0.9315
      ],
      "by_object": {
       "bracket": {
-       "ar": 0.8721,
+       "ar": 0.8867,
        "instances": 231
       },
       "pin": {
-       "ar": 0.9256,
+       "ar": 0.9426,
        "instances": 233
       },
       "block": {
-       "ar": 0.9277,
+       "ar": 0.9325,
        "instances": 208
       },
       "flange": {
-       "ar": 0.9083,
+       "ar": 0.9076,
        "instances": 219
       }
      },
      "by_visibility": {
       "10%-50%": {
-       "ar": 0.4644,
+       "ar": 0.4709,
        "instances": 46
       },
       "50%-90%": {
-       "ar": 0.8193,
+       "ar": 0.8302,
        "instances": 92
       },
       "90%-100%": {
-       "ar": 0.9459,
+       "ar": 0.955,
        "instances": 753
       }
      }
     },
     "blur": {
      "instances": 891,
-     "ap": 0.7548,
-     "ap50": 0.9271,
-     "miou": 0.8487,
-     "ar": 0.9254,
-     "ar_vsd": 0.9314,
-     "ar_mssd": 0.9308,
-     "ar_mspd": 0.9141,
-     "add_10": 0.9416,
+     "ap": 0.7645,
+     "ap50": 0.9385,
+     "miou": 0.8662,
+     "ar": 0.9366,
+     "ar_vsd": 0.9428,
+     "ar_mssd": 0.9419,
+     "ar_mspd": 0.9253,
+     "add_10": 0.954,
      "latency_ms": {
-      "median": 1862.9228,
-      "p95": 8952.5087
+      "median": 1919.7278,
+      "p95": 12629.6395
      },
      "ar_interval": [
-      0.9115,
-      0.9388
+      0.9241,
+      0.9495
      ],
      "by_object": {
       "bracket": {
-       "ar": 0.8815,
+       "ar": 0.8983,
        "instances": 231
       },
       "pin": {
-       "ar": 0.9514,
+       "ar": 0.96,
        "instances": 233
       },
       "block": {
-       "ar": 0.9331,
+       "ar": 0.9469,
        "instances": 208
       },
       "flange": {
-       "ar": 0.9369,
+       "ar": 0.9425,
        "instances": 219
       }
      },
      "by_visibility": {
       "10%-50%": {
-       "ar": 0.5564,
+       "ar": 0.5831,
        "instances": 46
       },
       "50%-90%": {
-       "ar": 0.8799,
+       "ar": 0.8907,
        "instances": 92
       },
       "90%-100%": {
-       "ar": 0.9536,
+       "ar": 0.9638,
        "instances": 753
       }
      }
     },
     "dark": {
      "instances": 891,
-     "ap": 0.8347,
-     "ap50": 0.9311,
-     "miou": 0.8985,
-     "ar": 0.9235,
-     "ar_vsd": 0.9309,
-     "ar_mssd": 0.9276,
-     "ar_mspd": 0.9119,
-     "add_10": 0.9394,
+     "ap": 0.8446,
+     "ap50": 0.9448,
+     "miou": 0.9138,
+     "ar": 0.9347,
+     "ar_vsd": 0.9422,
+     "ar_mssd": 0.9388,
+     "ar_mspd": 0.923,
+     "add_10": 0.9506,
      "latency_ms": {
-      "median": 1775.9618,
-      "p95": 9515.6792
+      "median": 1905.8021,
+      "p95": 10007.0456
      },
      "ar_interval": [
-      0.9079,
-      0.937
+      0.9209,
+      0.9469
      ],
      "by_object": {
       "bracket": {
-       "ar": 0.8898,
+       "ar": 0.9072,
        "instances": 231
       },
       "pin": {
-       "ar": 0.9414,
+       "ar": 0.95,
        "instances": 233
       },
       "block": {
-       "ar": 0.9419,
+       "ar": 0.9467,
        "instances": 208
       },
       "flange": {
-       "ar": 0.9225,
+       "ar": 0.936,
        "instances": 219
       }
      },
      "by_visibility": {
       "10%-50%": {
-       "ar": 0.4493,
+       "ar": 0.5138,
        "instances": 46
       },
       "50%-90%": {
-       "ar": 0.8664,
+       "ar": 0.8773,
        "instances": 92
       },
       "90%-100%": {
-       "ar": 0.9594,
+       "ar": 0.9674,
        "instances": 753
       }
      }
     },
     "depth-noise": {
      "instances": 891,
-     "ap": 0.8609,
-     "ap50": 0.9374,
-     "miou": 0.9069,
-     "ar": 0.8962,
-     "ar_vsd": 0.896,
-     "ar_mssd": 0.9071,
-     "ar_mspd": 0.8854,
-     "add_10": 0.9338,
+     "ap": 0.8672,
+     "ap50": 0.9441,
+     "miou": 0.9169,
+     "ar": 0.9043,
+     "ar_vsd": 0.9031,
+     "ar_mssd": 0.9158,
+     "ar_mspd": 0.8941,
+     "add_10": 0.9428,
      "latency_ms": {
-      "median": 4154.1703,
-      "p95": 11721.2242
+      "median": 5209.6162,
+      "p95": 15268.4499
      },
      "ar_interval": [
-      0.8823,
-      0.9101
+      0.8903,
+      0.9177
      ],
      "by_object": {
       "bracket": {
-       "ar": 0.8294,
+       "ar": 0.8369,
        "instances": 231
       },
       "pin": {
-       "ar": 0.9395,
+       "ar": 0.9352,
        "instances": 233
       },
       "block": {
-       "ar": 0.924,
+       "ar": 0.9433,
        "instances": 208
       },
       "flange": {
-       "ar": 0.894,
+       "ar": 0.9056,
        "instances": 219
       }
      },
      "by_visibility": {
       "10%-50%": {
-       "ar": 0.3714,
+       "ar": 0.4488,
        "instances": 46
       },
       "50%-90%": {
-       "ar": 0.8247,
+       "ar": 0.8356,
        "instances": 92
       },
       "90%-100%": {
-       "ar": 0.9369,
+       "ar": 0.9406,
        "instances": 753
       }
      }
     },
     "depth-holes": {
      "instances": 891,
-     "ap": 0.8609,
-     "ap50": 0.9374,
-     "miou": 0.9069,
-     "ar": 0.8992,
-     "ar_vsd": 0.9011,
-     "ar_mssd": 0.9064,
-     "ar_mspd": 0.89,
-     "add_10": 0.9282,
+     "ap": 0.8671,
+     "ap50": 0.9456,
+     "miou": 0.9184,
+     "ar": 0.9084,
+     "ar_vsd": 0.9101,
+     "ar_mssd": 0.9158,
+     "ar_mspd": 0.8993,
+     "add_10": 0.9383,
      "latency_ms": {
-      "median": 2007.3434,
-      "p95": 8794.0268
+      "median": 1850.7148,
+      "p95": 9225.7228
      },
      "ar_interval": [
-      0.8845,
-      0.9142
+      0.8944,
+      0.923
      ],
      "by_object": {
       "bracket": {
-       "ar": 0.8279,
+       "ar": 0.8405,
        "instances": 231
       },
       "pin": {
@@ -1225,17 +1225,17 @@
        "instances": 233
       },
       "block": {
-       "ar": 0.9043,
+       "ar": 0.9162,
        "instances": 208
       },
       "flange": {
-       "ar": 0.9167,
+       "ar": 0.9296,
        "instances": 219
       }
      },
      "by_visibility": {
       "10%-50%": {
-       "ar": 0.4399,
+       "ar": 0.5143,
        "instances": 46
       },
       "50%-90%": {
@@ -1243,7 +1243,7 @@
        "instances": 92
       },
       "90%-100%": {
-       "ar": 0.938,
+       "ar": 0.9444,
        "instances": 753
       }
      }
@@ -1255,135 +1255,288 @@
    "conditions": {
     "clean": {
      "instances": 891,
-     "ap": 0.6443,
-     "ap50": 0.9082,
-     "miou": 0.8305,
-     "ar": 0.8995,
-     "ar_vsd": 0.8994,
-     "ar_mssd": 0.9102,
-     "ar_mspd": 0.889,
-     "add_10": 0.9282,
+     "ap": 0.6504,
+     "ap50": 0.9177,
+     "miou": 0.8391,
+     "ar": 0.9107,
+     "ar_vsd": 0.9101,
+     "ar_mssd": 0.9215,
+     "ar_mspd": 0.9003,
+     "add_10": 0.9371,
      "latency_ms": {
-      "median": 7205.4127,
-      "p95": 16086.9726
+      "median": 6893.5221,
+      "p95": 15485.8293
      },
      "ar_interval": [
-      0.8823,
-      0.915
+      0.8951,
+      0.9247
      ],
      "by_object": {
       "bracket": {
-       "ar": 0.802,
+       "ar": 0.8063,
        "instances": 231
       },
       "pin": {
-       "ar": 0.9524,
+       "ar": 0.978,
        "instances": 233
       },
       "block": {
-       "ar": 0.9223,
+       "ar": 0.9269,
        "instances": 208
       },
       "flange": {
-       "ar": 0.9246,
+       "ar": 0.9336,
        "instances": 219
       }
      },
      "by_visibility": {
       "10%-50%": {
-       "ar": 0.5053,
+       "ar": 0.5506,
        "instances": 46
       },
       "50%-90%": {
-       "ar": 0.8231,
+       "ar": 0.8324,
        "instances": 92
       },
       "90%-100%": {
-       "ar": 0.933,
+       "ar": 0.9422,
        "instances": 753
       }
      }
     },
     "noise": {
      "instances": 891,
-     "ap": 0.4522,
-     "ap50": 0.6981,
-     "miou": 0.6327,
-     "ar": 0.7529,
-     "ar_vsd": 0.7584,
-     "ar_mssd": 0.7599,
-     "ar_mspd": 0.7404,
-     "add_10": 0.8114,
+     "ap": 0.4503,
+     "ap50": 0.695,
+     "miou": 0.6311,
+     "ar": 0.743,
+     "ar_vsd": 0.7483,
+     "ar_mssd": 0.7497,
+     "ar_mspd": 0.731,
+     "add_10": 0.7946,
      "latency_ms": {
-      "median": 10574.9279,
-      "p95": 20985.8881
+      "median": 13058.6321,
+      "p95": 29864.9962
      },
      "ar_interval": [
-      0.7273,
-      0.7776
+      0.7189,
+      0.7669
      ],
      "by_object": {
       "bracket": {
-       "ar": 0.5081,
+       "ar": 0.5035,
        "instances": 231
       },
       "pin": {
-       "ar": 0.9628,
+       "ar": 0.9801,
        "instances": 233
       },
       "block": {
-       "ar": 0.7822,
+       "ar": 0.773,
        "instances": 208
       },
       "flange": {
-       "ar": 0.76,
+       "ar": 0.7148,
        "instances": 219
       }
      },
      "by_visibility": {
       "10%-50%": {
-       "ar": 0.3849,
+       "ar": 0.3856,
        "instances": 46
       },
       "50%-90%": {
-       "ar": 0.6062,
+       "ar": 0.5989,
        "instances": 92
       },
       "90%-100%": {
-       "ar": 0.7933,
+       "ar": 0.7824,
        "instances": 753
       }
      }
     },
     "blur": {
      "instances": 891,
-     "ap": 0.4658,
-     "ap50": 0.8265,
-     "miou": 0.7385,
-     "ar": 0.8463,
-     "ar_vsd": 0.8424,
-     "ar_mssd": 0.8597,
-     "ar_mspd": 0.8368,
-     "add_10": 0.8878,
+     "ap": 0.466,
+     "ap50": 0.825,
+     "miou": 0.7395,
+     "ar": 0.8484,
+     "ar_vsd": 0.8451,
+     "ar_mssd": 0.8615,
+     "ar_mspd": 0.8385,
+     "add_10": 0.8889,
      "latency_ms": {
-      "median": 10400.5184,
-      "p95": 20130.0592
+      "median": 10334.2921,
+      "p95": 22069.7392
      },
      "ar_interval": [
-      0.8263,
-      0.8668
+      0.8285,
+      0.8684
      ],
      "by_object": {
       "bracket": {
-       "ar": 0.6907,
+       "ar": 0.687,
        "instances": 231
       },
       "pin": {
-       "ar": 0.9445,
+       "ar": 0.9571,
        "instances": 233
       },
       "block": {
        "ar": 0.8541,
+       "instances": 208
+      },
+      "flange": {
+       "ar": 0.8974,
+       "instances": 219
+      }
+     },
+     "by_visibility": {
+      "10%-50%": {
+       "ar": 0.3741,
+       "instances": 46
+      },
+      "50%-90%": {
+       "ar": 0.6995,
+       "instances": 92
+      },
+      "90%-100%": {
+       "ar": 0.8955,
+       "instances": 753
+      }
+     }
+    },
+    "dark": {
+     "instances": 891,
+     "ap": 0.5941,
+     "ap50": 0.8662,
+     "miou": 0.7782,
+     "ar": 0.8665,
+     "ar_vsd": 0.8646,
+     "ar_mssd": 0.8774,
+     "ar_mspd": 0.8574,
+     "add_10": 0.8979,
+     "latency_ms": {
+      "median": 8937.0675,
+      "p95": 23281.5765
+     },
+     "ar_interval": [
+      0.8478,
+      0.8854
+     ],
+     "by_object": {
+      "bracket": {
+       "ar": 0.7171,
+       "instances": 231
+      },
+      "pin": {
+       "ar": 0.9796,
+       "instances": 233
+      },
+      "block": {
+       "ar": 0.8846,
+       "instances": 208
+      },
+      "flange": {
+       "ar": 0.8865,
+       "instances": 219
+      }
+     },
+     "by_visibility": {
+      "10%-50%": {
+       "ar": 0.5496,
+       "instances": 46
+      },
+      "50%-90%": {
+       "ar": 0.7998,
+       "instances": 92
+      },
+      "90%-100%": {
+       "ar": 0.894,
+       "instances": 753
+      }
+     }
+    },
+    "depth-noise": {
+     "instances": 891,
+     "ap": 0.6296,
+     "ap50": 0.9142,
+     "miou": 0.8392,
+     "ar": 0.8159,
+     "ar_vsd": 0.7913,
+     "ar_mssd": 0.8506,
+     "ar_mspd": 0.8057,
+     "add_10": 0.9136,
+     "latency_ms": {
+      "median": 7324.7794,
+      "p95": 16310.749
+     },
+     "ar_interval": [
+      0.8002,
+      0.8304
+     ],
+     "by_object": {
+      "bracket": {
+       "ar": 0.6373,
+       "instances": 231
+      },
+      "pin": {
+       "ar": 0.9344,
+       "instances": 233
+      },
+      "block": {
+       "ar": 0.8516,
+       "instances": 208
+      },
+      "flange": {
+       "ar": 0.8442,
+       "instances": 219
+      }
+     },
+     "by_visibility": {
+      "10%-50%": {
+       "ar": 0.4358,
+       "instances": 46
+      },
+      "50%-90%": {
+       "ar": 0.7082,
+       "instances": 92
+      },
+      "90%-100%": {
+       "ar": 0.8522,
+       "instances": 753
+      }
+     }
+    },
+    "depth-holes": {
+     "instances": 891,
+     "ap": 0.5488,
+     "ap50": 0.8468,
+     "miou": 0.8041,
+     "ar": 0.8483,
+     "ar_vsd": 0.8417,
+     "ar_mssd": 0.8643,
+     "ar_mspd": 0.8388,
+     "add_10": 0.8967,
+     "latency_ms": {
+      "median": 6286.5655,
+      "p95": 16044.46
+     },
+     "ar_interval": [
+      0.83,
+      0.8686
+     ],
+     "by_object": {
+      "bracket": {
+       "ar": 0.6601,
+       "instances": 231
+      },
+      "pin": {
+       "ar": 0.9699,
+       "instances": 233
+      },
+      "block": {
+       "ar": 0.8681,
        "instances": 208
       },
       "flange": {
@@ -1393,168 +1546,15 @@
      },
      "by_visibility": {
       "10%-50%": {
-       "ar": 0.3722,
+       "ar": 0.5106,
        "instances": 46
       },
       "50%-90%": {
-       "ar": 0.7118,
+       "ar": 0.7303,
        "instances": 92
       },
       "90%-100%": {
-       "ar": 0.8917,
-       "instances": 753
-      }
-     }
-    },
-    "dark": {
-     "instances": 891,
-     "ap": 0.5929,
-     "ap50": 0.8644,
-     "miou": 0.7765,
-     "ar": 0.8649,
-     "ar_vsd": 0.8631,
-     "ar_mssd": 0.8761,
-     "ar_mspd": 0.8556,
-     "add_10": 0.899,
-     "latency_ms": {
-      "median": 8274.2279,
-      "p95": 17223.0508
-     },
-     "ar_interval": [
-      0.8466,
-      0.884
-     ],
-     "by_object": {
-      "bracket": {
-       "ar": 0.7282,
-       "instances": 231
-      },
-      "pin": {
-       "ar": 0.9583,
-       "instances": 233
-      },
-      "block": {
-       "ar": 0.8851,
-       "instances": 208
-      },
-      "flange": {
-       "ar": 0.8907,
-       "instances": 219
-      }
-     },
-     "by_visibility": {
-      "10%-50%": {
-       "ar": 0.5069,
-       "instances": 46
-      },
-      "50%-90%": {
-       "ar": 0.8013,
-       "instances": 92
-      },
-      "90%-100%": {
-       "ar": 0.8946,
-       "instances": 753
-      }
-     }
-    },
-    "depth-noise": {
-     "instances": 891,
-     "ap": 0.6255,
-     "ap50": 0.9063,
-     "miou": 0.831,
-     "ar": 0.8091,
-     "ar_vsd": 0.785,
-     "ar_mssd": 0.8438,
-     "ar_mspd": 0.7984,
-     "add_10": 0.9057,
-     "latency_ms": {
-      "median": 7770.135,
-      "p95": 17615.6459
-     },
-     "ar_interval": [
-      0.7932,
-      0.8252
-     ],
-     "by_object": {
-      "bracket": {
-       "ar": 0.6349,
-       "instances": 231
-      },
-      "pin": {
-       "ar": 0.9153,
-       "instances": 233
-      },
-      "block": {
-       "ar": 0.8544,
-       "instances": 208
-      },
-      "flange": {
-       "ar": 0.8367,
-       "instances": 219
-      }
-     },
-     "by_visibility": {
-      "10%-50%": {
-       "ar": 0.4235,
-       "instances": 46
-      },
-      "50%-90%": {
-       "ar": 0.6973,
-       "instances": 92
-      },
-      "90%-100%": {
-       "ar": 0.8463,
-       "instances": 753
-      }
-     }
-    },
-    "depth-holes": {
-     "instances": 891,
-     "ap": 0.5437,
-     "ap50": 0.8357,
-     "miou": 0.7897,
-     "ar": 0.8214,
-     "ar_vsd": 0.8157,
-     "ar_mssd": 0.8368,
-     "ar_mspd": 0.8117,
-     "add_10": 0.8664,
-     "latency_ms": {
-      "median": 6282.8326,
-      "p95": 13713.0176
-     },
-     "ar_interval": [
-      0.7995,
-      0.8428
-     ],
-     "by_object": {
-      "bracket": {
-       "ar": 0.6559,
-       "instances": 231
-      },
-      "pin": {
-       "ar": 0.9097,
-       "instances": 233
-      },
-      "block": {
-       "ar": 0.8575,
-       "instances": 208
-      },
-      "flange": {
-       "ar": 0.8676,
-       "instances": 219
-      }
-     },
-     "by_visibility": {
-      "10%-50%": {
-       "ar": 0.3822,
-       "instances": 46
-      },
-      "50%-90%": {
-       "ar": 0.6868,
-       "instances": 92
-      },
-      "90%-100%": {
-       "ar": 0.8646,
+       "ar": 0.8833,
        "instances": 753
       }
      }
