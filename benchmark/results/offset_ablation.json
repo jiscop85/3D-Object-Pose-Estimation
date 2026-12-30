@@ -1,0 +1,188 @@
+{
+ "split": "val",
+ "scenes": 500,
+ "runs": [
+  {
+   "method": "coordinates-depth-search",
+   "offsets": 0,
+   "ratio": 2.0,
+   "ar": 0.914,
+   "add_10": 0.936,
+   "ap": 0.861,
+   "by_object": {
+    "bracket": 0.854,
+    "pin": 0.936,
+    "block": 0.924,
+    "flange": 0.941
+   },
+   "by_visibility": {
+    "10%-50%": 0.259,
+    "50%-90%": 0.82,
+    "90%-100%": 0.966
+   },
+   "instances": {
+    "10%-50%": 78,
+    "50%-90%": 151,
+    "90%-100%": 1260
+   },
+   "median_ms": 1072,
+   "p95_ms": 2800
+  },
+  {
+   "method": "coordinates-depth-search",
+   "offsets": 4,
+   "ratio": 2.0,
+   "ar": 0.928,
+   "add_10": 0.947,
+   "ap": 0.861,
+   "by_object": {
+    "bracket": 0.883,
+    "pin": 0.936,
+    "block": 0.942,
+    "flange": 0.95
+   },
+   "by_visibility": {
+    "10%-50%": 0.496,
+    "50%-90%": 0.832,
+    "90%-100%": 0.966
+   },
+   "instances": {
+    "10%-50%": 78,
+    "50%-90%": 151,
+    "90%-100%": 1260
+   },
+   "median_ms": 1325,
+   "p95_ms": 5709
+  },
+  {
+   "method": "coordinates-depth-search",
+   "offsets": 8,
+   "ratio": 2.0,
+   "ar": 0.932,
+   "add_10": 0.951,
+   "ap": 0.861,
+   "by_object": {
+    "bracket": 0.89,
+    "pin": 0.937,
+    "block": 0.95,
+    "flange": 0.952
+   },
+   "by_visibility": {
+    "10%-50%": 0.557,
+    "50%-90%": 0.839,
+    "90%-100%": 0.966
+   },
+   "instances": {
+    "10%-50%": 78,
+    "50%-90%": 151,
+    "90%-100%": 1260
+   },
+   "median_ms": 1467,
+   "p95_ms": 9851
+  },
+  {
+   "method": "coordinates-depth-search",
+   "offsets": 16,
+   "ratio": 2.0,
+   "ar": 0.932,
+   "add_10": 0.95,
+   "ap": 0.861,
+   "by_object": {
+    "bracket": 0.895,
+    "pin": 0.934,
+    "block": 0.948,
+    "flange": 0.95
+   },
+   "by_visibility": {
+    "10%-50%": 0.554,
+    "50%-90%": 0.839,
+    "90%-100%": 0.966
+   },
+   "instances": {
+    "10%-50%": 78,
+    "50%-90%": 151,
+    "90%-100%": 1260
+   },
+   "median_ms": 1386,
+   "p95_ms": 15400
+  },
+  {
+   "method": "coordinates-depth-search",
+   "offsets": 8,
+   "ratio": 1.5,
+   "ar": 0.935,
+   "add_10": 0.955,
+   "ap": 0.861,
+   "by_object": {
+    "bracket": 0.906,
+    "pin": 0.937,
+    "block": 0.945,
+    "flange": 0.952
+   },
+   "by_visibility": {
+    "10%-50%": 0.572,
+    "50%-90%": 0.86,
+    "90%-100%": 0.966
+   },
+   "instances": {
+    "10%-50%": 78,
+    "50%-90%": 151,
+    "90%-100%": 1260
+   },
+   "median_ms": 1729,
+   "p95_ms": 10310
+  },
+  {
+   "method": "colour-icp",
+   "offsets": 0,
+   "ratio": 2.0,
+   "ar": 0.862,
+   "add_10": 0.89,
+   "ap": 0.637,
+   "by_object": {
+    "bracket": 0.694,
+    "pin": 0.943,
+    "block": 0.893,
+    "flange": 0.919
+   },
+   "by_visibility": {
+    "10%-50%": 0.259,
+    "50%-90%": 0.739,
+    "90%-100%": 0.915
+   },
+   "instances": {
+    "10%-50%": 78,
+    "50%-90%": 151,
+    "90%-100%": 1260
+   },
+   "median_ms": 2760,
+   "p95_ms": 4237
+  },
+  {
+   "method": "colour-icp",
+   "offsets": 8,
+   "ratio": 2.0,
+   "ar": 0.887,
+   "add_10": 0.914,
+   "ap": 0.636,
+   "by_object": {
+    "bracket": 0.752,
+    "pin": 0.943,
+    "block": 0.91,
+    "flange": 0.944
+   },
+   "by_visibility": {
+    "10%-50%": 0.491,
+    "50%-90%": 0.818,
+    "90%-100%": 0.92
+   },
+   "instances": {
+    "10%-50%": 78,
+    "50%-90%": 151,
+    "90%-100%": 1260
+   },
+   "median_ms": 4338,
+   "p95_ms": 13202
+  }
+ ]
+}

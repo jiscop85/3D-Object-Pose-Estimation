@@ -77,6 +77,63 @@ def test_start_translation_is_close_to_the_truth():
     assert np.median(errors) < .01
 
 
+def hidden_parts(count=100):
+    """Every part of the first validation scenes that is less than half visible (14 of them)."""
+    for i in range(count):
+        s = data.load("val", i)
+        for g in s.instances:
+            if g.visible < dg.HIDDEN:
+                yield s, g, objects()[g.object_id - 1]
+
+
+def found_hidden_from_true_rotation(offsets, monkeypatch):
+    monkeypatch.setattr(methods, "HIDDEN_OFFSETS", offsets)
+    hits = []
+    for s, g, mesh in hidden_parts():
+        mask = s.labels == g.object_id
+        observed = data.CAMERA.backproject(s.depth)[mask & (s.depth > 0)]
+        _, r, t = methods.search(mesh, observed, s.depth, mask, [g.rotation])
+        hits.append(dg.pose_error(mesh, (r, t), (g.rotation, g.translation)) < .1)
+    return sum(hits), len(hits)
+
+
+def test_search_keeps_the_true_rotation_of_hidden_parts(monkeypatch):
+    """The cause found on the 27 hidden parts that the search missed: the observed points are only a piece of the
+    visible side, so the visible centre is put 15 to 60 mm from the truth, and ICP loses even the true rotation. With
+    more start translations it keeps it. Measured on the 14 hidden parts: 9 without, 14 with."""
+    with_offsets, count = found_hidden_from_true_rotation(methods.HIDDEN_OFFSETS, monkeypatch)
+    without, _ = found_hidden_from_true_rotation(0, monkeypatch)
+    assert count == 14
+    assert with_offsets >= 13
+    assert with_offsets >= without + 4
+
+
+def test_visible_parts_get_a_single_start_translation():
+    """The extra starts cost time only where a part looks hidden: at its true rotation, no fully visible part of the
+    first 20 validation scenes gets more than one."""
+    counts = []
+    for i in range(20):
+        s = data.load("val", i)
+        for g in s.instances:
+            if g.visible >= .9:
+                mask = s.labels == g.object_id
+                observed = data.CAMERA.backproject(s.depth)[mask & (s.depth > 0)]
+                mesh = objects()[g.object_id - 1]
+                counts.append(len(methods.start_translations(mesh, g.rotation, np.median(observed, 0), observed, mask)))
+    assert len(counts) > 30 and set(counts) == {1}
+
+
+def test_spread_points_are_far_apart():
+    rng = np.random.default_rng(0)
+    points = rng.uniform(size=(500, 3))
+    chosen = methods.spread(points, 8)
+    assert len(chosen) == 8 and len({tuple(p) for p in chosen}) == 8
+    gap = min(np.linalg.norm(a - b) for i, a in enumerate(chosen) for b in chosen[:i])
+    random = points[rng.choice(500, 8, replace=False)]
+    assert gap > min(np.linalg.norm(a - b) for i, a in enumerate(random) for b in random[:i])
+    assert len(methods.spread(points[:3], 8)) == 3
+
+
 @pytest.mark.parametrize("name", ["coordinates-depth-search", "colour-icp"])
 def test_both_searching_methods_get_the_same_number_of_starts(name):
     assert methods.METHODS[name].starts == methods.CoordinatesDepthSearch.starts
@@ -161,3 +218,36 @@ def test_paired_interval_of_the_difference():
     assert d == pytest.approx(.2) and ci == pytest.approx([.2, .2])
     d, ci = dg.paired_interval(better, a, lambda r: r["scene"] < 5)        # only the instances that are kept count
     assert d == pytest.approx(.2)
+
+
+def test_pieces_start_with_the_largest_and_leave_out_small_ones():
+    mask = np.zeros((10, 30), bool)
+    mask[1:4, 1:4] = True                                              # 9 pixels
+    mask[1:6, 10:15] = True                                            # 25 pixels, the largest
+    mask[1:5, 20:25] = True                                            # 20 pixels
+    mask[8, 28] = True                                                 # 1 pixel
+    parts = methods.pieces(mask, 2, least=5)
+    assert [p.sum() for p in parts] == [25, 20, 9]
+    assert (parts[0] == methods.largest_part(mask)).all()
+    assert [p.sum() for p in methods.pieces(mask, 2, least=10)] == [25, 20]
+    assert [p.sum() for p in methods.pieces(mask, 0)] == [25]
+    assert methods.pieces(np.zeros_like(mask), 2)[0].sum() == 0
+
+
+def hit(name, scene, object_id):
+    s = data.load("val", scene)
+    g = next(g for g in s.instances if g.object_id == object_id)
+    e = next((e for e in methods.METHODS[name]()(s.rgb, s.depth) if e.object_id == object_id), None)
+    return e is not None and e.rotation is not None and dg.pose_error(
+        objects()[object_id - 1], (e.rotation, e.translation), (g.rotation, g.translation)) < .1
+
+
+@pytest.mark.parametrize("name, scene, object_id", [("coordinates-depth-search", 316, 2),
+                                                    ("coordinates-depth-search", 322, 4), ("colour-icp", 282, 4)])
+def test_a_part_is_found_in_a_smaller_piece_of_its_mask(name, scene, object_id, monkeypatch):
+    """Parts whose largest mask piece is not the part but a distractor box of similar colour (validation scenes 316:
+    the pin, 44 % visible; 322: the flange, 49 % visible; 282: the flange, fully visible, for the classical method).
+    Their pose is found only when the next piece is tried too."""
+    assert hit(name, scene, object_id)
+    monkeypatch.setattr(methods, "OTHER_PIECES", 0)
+    assert not hit(name, scene, object_id)

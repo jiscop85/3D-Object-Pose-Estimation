@@ -4,10 +4,10 @@
  "summary": {
   "coordinates-depth-search": {
    "ar": {
-    "10%-50%": 0.361,
-    "50%-90%": 0.831,
-    "90%-100%": 0.958,
-    "all": 0.914
+    "10%-50%": 0.582,
+    "50%-90%": 0.897,
+    "90%-100%": 0.967,
+    "all": 0.94
    },
    "instances": {
     "10%-50%": 46,
@@ -16,26 +16,26 @@
     "all": 891
    },
    "hidden_by_object": {
-    "bracket": 0.045,
-    "pin": 0.54,
-    "block": 0.408,
-    "flange": 0.34
+    "bracket": 0.435,
+    "pin": 0.542,
+    "block": 0.667,
+    "flange": 0.648
    },
    "hidden_causes": {
-    "segmentation": 17,
-    "search": 9,
+    "segmentation": 15,
+    "search": 2,
     "sensor noise": 0,
     "resolution": 0,
-    "ambiguous view": 0
+    "ambiguous view": 1
    },
    "hidden_mask_below_half": 18
   },
   "colour-icp": {
    "ar": {
-    "10%-50%": 0.474,
-    "50%-90%": 0.734,
-    "90%-100%": 0.928,
-    "all": 0.885
+    "10%-50%": 0.551,
+    "50%-90%": 0.832,
+    "90%-100%": 0.942,
+    "all": 0.911
    },
    "instances": {
     "10%-50%": 46,
@@ -44,47 +44,47 @@
     "all": 891
    },
    "hidden_by_object": {
-    "bracket": 0.092,
-    "pin": 0.723,
-    "block": 0.534,
-    "flange": 0.416
+    "bracket": 0.084,
+    "pin": 0.879,
+    "block": 0.404,
+    "flange": 0.57
    },
    "hidden_causes": {
-    "segmentation": 15,
+    "segmentation": 7,
     "search": 6,
     "sensor noise": 0,
     "resolution": 0,
     "ambiguous view": 0
    },
-   "hidden_mask_below_half": 17
+   "hidden_mask_below_half": 15
   },
   "difference": {
    "10%-50%": {
-    "mean": -0.112,
+    "mean": 0.031,
     "interval": [
-     -0.249,
-     0.027
+     -0.119,
+     0.192
     ]
    },
    "50%-90%": {
-    "mean": 0.098,
+    "mean": 0.064,
     "interval": [
-     0.03,
-     0.163
+     0.002,
+     0.13
     ]
    },
    "90%-100%": {
-    "mean": 0.029,
+    "mean": 0.025,
     "interval": [
-     0.014,
-     0.046
+     0.012,
+     0.037
     ]
    },
    "all": {
     "mean": 0.029,
     "interval": [
-     0.012,
-     0.046
+     0.013,
+     0.044
     ]
    }
   }
@@ -180,15 +180,14 @@
     "object": "bracket",
     "visible": 0.312,
     "iou": 0.783,
-    "ar": 0.0,
-    "cause": "search"
+    "ar": 0.9
    },
    {
     "scene": 5,
     "object": "block",
     "visible": 1.0,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.999,
+    "ar": 1.0
    },
    {
     "scene": 5,
@@ -419,8 +418,7 @@
     "object": "flange",
     "visible": 0.147,
     "iou": 0.968,
-    "ar": 0.0,
-    "cause": "search"
+    "ar": 0.9967
    },
    {
     "scene": 17,
@@ -455,14 +453,14 @@
     "object": "bracket",
     "visible": 0.544,
     "iou": 0.959,
-    "ar": 0.0933
+    "ar": 1.0
    },
    {
     "scene": 19,
     "object": "block",
     "visible": 0.807,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.84,
+    "ar": 1.0
    },
    {
     "scene": 19,
@@ -560,7 +558,7 @@
     "object": "pin",
     "visible": 0.457,
     "iou": 0.904,
-    "ar": 1.0
+    "ar": 0.9667
    },
    {
     "scene": 24,
@@ -685,8 +683,8 @@
     "scene": 30,
     "object": "bracket",
     "visible": 1.0,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.994,
+    "ar": 1.0
    },
    {
     "scene": 31,
@@ -707,7 +705,7 @@
     "object": "block",
     "visible": 1.0,
     "iou": 0.999,
-    "ar": 0.99
+    "ar": 0.9867
    },
    {
     "scene": 31,
@@ -735,7 +733,7 @@
     "object": "flange",
     "visible": 0.434,
     "iou": 0.774,
-    "ar": 0.9667
+    "ar": 1.0
    },
    {
     "scene": 32,
@@ -805,7 +803,7 @@
     "object": "block",
     "visible": 1.0,
     "iou": 1.0,
-    "ar": 0.8133
+    "ar": 0.9833
    },
    {
     "scene": 37,
@@ -1114,8 +1112,8 @@
     "scene": 51,
     "object": "bracket",
     "visible": 1.0,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 1.0,
+    "ar": 1.0
    },
    {
     "scene": 52,
@@ -1136,7 +1134,7 @@
     "object": "flange",
     "visible": 0.516,
     "iou": 0.498,
-    "ar": 1.0
+    "ar": 0.9667
    },
    {
     "scene": 53,
@@ -1298,7 +1296,7 @@
     "object": "pin",
     "visible": 0.775,
     "iou": 0.415,
-    "ar": 0.0467
+    "ar": 0.8467
    },
    {
     "scene": 60,
@@ -1354,15 +1352,15 @@
     "object": "bracket",
     "visible": 0.183,
     "iou": 0.941,
-    "ar": 0.0,
-    "cause": "search"
+    "ar": 0.3,
+    "cause": "ambiguous view"
    },
    {
     "scene": 63,
     "object": "bracket",
     "visible": 0.118,
     "iou": 0.796,
-    "ar": 0.18,
+    "ar": 0.1467,
     "cause": "search"
    },
    {
@@ -1481,8 +1479,8 @@
     "scene": 69,
     "object": "pin",
     "visible": 0.95,
-    "iou": 0.672,
-    "ar": 1.0
+    "iou": 0.0,
+    "ar": 0.0
    },
    {
     "scene": 69,
@@ -1518,7 +1516,7 @@
     "object": "flange",
     "visible": 0.594,
     "iou": 0.982,
-    "ar": 1.0
+    "ar": 0.9667
    },
    {
     "scene": 70,
@@ -1840,7 +1838,7 @@
     "object": "bracket",
     "visible": 0.627,
     "iou": 0.957,
-    "ar": 0.9633
+    "ar": 0.9933
    },
    {
     "scene": 84,
@@ -1875,8 +1873,8 @@
     "scene": 85,
     "object": "bracket",
     "visible": 1.0,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.983,
+    "ar": 1.0
    },
    {
     "scene": 86,
@@ -2149,7 +2147,7 @@
     "object": "flange",
     "visible": 0.411,
     "iou": 0.928,
-    "ar": 0.7333
+    "ar": 0.9
    },
    {
     "scene": 101,
@@ -2282,9 +2280,8 @@
     "scene": 107,
     "object": "flange",
     "visible": 0.22,
-    "iou": 0.0,
-    "ar": 0.0,
-    "cause": "segmentation"
+    "iou": 0.492,
+    "ar": 0.9667
    },
    {
     "scene": 107,
@@ -2305,7 +2302,7 @@
     "object": "flange",
     "visible": 0.342,
     "iou": 0.713,
-    "ar": 0.4667
+    "ar": 0.9
    },
    {
     "scene": 108,
@@ -2466,7 +2463,7 @@
     "object": "bracket",
     "visible": 0.928,
     "iou": 0.967,
-    "ar": 1.0
+    "ar": 0.2833
    },
    {
     "scene": 115,
@@ -2494,7 +2491,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.999,
-    "ar": 0.1
+    "ar": 0.0433
    },
    {
     "scene": 117,
@@ -2621,7 +2618,7 @@
     "object": "bracket",
     "visible": 0.545,
     "iou": 0.979,
-    "ar": 0.7367
+    "ar": 0.3267
    },
    {
     "scene": 123,
@@ -2803,7 +2800,7 @@
     "object": "flange",
     "visible": 0.279,
     "iou": 0.947,
-    "ar": 0.9667
+    "ar": 1.0
    },
    {
     "scene": 132,
@@ -2880,7 +2877,7 @@
     "object": "flange",
     "visible": 0.337,
     "iou": 0.399,
-    "ar": 0.3
+    "ar": 0.7333
    },
    {
     "scene": 135,
@@ -3028,7 +3025,7 @@
     "object": "bracket",
     "visible": 0.589,
     "iou": 0.919,
-    "ar": 0.6333
+    "ar": 1.0
    },
    {
     "scene": 143,
@@ -3056,8 +3053,8 @@
     "scene": 144,
     "object": "block",
     "visible": 0.995,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.987,
+    "ar": 0.9667
    },
    {
     "scene": 144,
@@ -3099,7 +3096,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.993,
-    "ar": 0.1333
+    "ar": 1.0
    },
    {
     "scene": 147,
@@ -3120,7 +3117,7 @@
     "object": "bracket",
     "visible": 0.526,
     "iou": 0.972,
-    "ar": 0.25
+    "ar": 1.0
    },
    {
     "scene": 148,
@@ -3134,7 +3131,7 @@
     "object": "block",
     "visible": 0.378,
     "iou": 0.98,
-    "ar": 0.9
+    "ar": 0.3333
    },
    {
     "scene": 148,
@@ -3820,7 +3817,7 @@
     "object": "pin",
     "visible": 1.0,
     "iou": 0.371,
-    "ar": 0.0267
+    "ar": 0.9667
    },
    {
     "scene": 181,
@@ -3861,9 +3858,8 @@
     "scene": 182,
     "object": "flange",
     "visible": 0.444,
-    "iou": 0.0,
-    "ar": 0.0,
-    "cause": "segmentation"
+    "iou": 0.491,
+    "ar": 0.9333
    },
    {
     "scene": 182,
@@ -3960,9 +3956,8 @@
     "scene": 187,
     "object": "flange",
     "visible": 0.298,
-    "iou": 0.0,
-    "ar": 0.0,
-    "cause": "segmentation"
+    "iou": 0.953,
+    "ar": 0.9333
    },
    {
     "scene": 187,
@@ -4038,8 +4033,8 @@
     "scene": 191,
     "object": "bracket",
     "visible": 0.976,
-    "iou": 0.69,
-    "ar": 0.1333
+    "iou": 0.0,
+    "ar": 0.0
    },
    {
     "scene": 191,
@@ -4306,7 +4301,7 @@
     "object": "bracket",
     "visible": 0.84,
     "iou": 1.0,
-    "ar": 0.7633
+    "ar": 1.0
    },
    {
     "scene": 203,
@@ -4426,8 +4421,7 @@
     "object": "bracket",
     "visible": 0.383,
     "iou": 0.96,
-    "ar": 0.02,
-    "cause": "search"
+    "ar": 1.0
    },
    {
     "scene": 208,
@@ -4685,16 +4679,15 @@
     "scene": 219,
     "object": "block",
     "visible": 0.462,
-    "iou": 0.0,
-    "ar": 0.0,
-    "cause": "segmentation"
+    "iou": 0.951,
+    "ar": 1.0
    },
    {
     "scene": 219,
     "object": "flange",
     "visible": 0.62,
     "iou": 0.808,
-    "ar": 1.0
+    "ar": 0.9667
    },
    {
     "scene": 220,
@@ -4820,9 +4813,9 @@
     "scene": 227,
     "object": "bracket",
     "visible": 0.411,
-    "iou": 0.598,
+    "iou": 0.393,
     "ar": 0.0,
-    "cause": "search"
+    "cause": "segmentation"
    },
    {
     "scene": 227,
@@ -4850,7 +4843,7 @@
     "object": "block",
     "visible": 0.415,
     "iou": 0.758,
-    "ar": 0.2
+    "ar": 1.0
    },
    {
     "scene": 229,
@@ -4969,7 +4962,7 @@
     "object": "block",
     "visible": 0.936,
     "iou": 0.985,
-    "ar": 0.2033
+    "ar": 0.9633
    },
    {
     "scene": 234,
@@ -5250,8 +5243,7 @@
     "object": "bracket",
     "visible": 0.447,
     "iou": 0.99,
-    "ar": 0.0333,
-    "cause": "search"
+    "ar": 1.0
    },
    {
     "scene": 248,
@@ -5272,7 +5264,7 @@
     "object": "flange",
     "visible": 0.641,
     "iou": 0.942,
-    "ar": 0.9667
+    "ar": 1.0
    },
    {
     "scene": 248,
@@ -5370,7 +5362,7 @@
     "object": "block",
     "visible": 0.757,
     "iou": 0.874,
-    "ar": 0.2
+    "ar": 0.9667
    },
    {
     "scene": 254,
@@ -5511,7 +5503,7 @@
     "object": "pin",
     "visible": 0.479,
     "iou": 0.796,
-    "ar": 0.9267
+    "ar": 1.0
    },
    {
     "scene": 260,
@@ -5784,7 +5776,7 @@
     "object": "flange",
     "visible": 0.59,
     "iou": 0.988,
-    "ar": 0.0667
+    "ar": 1.0
    },
    {
     "scene": 273,
@@ -5937,9 +5929,9 @@
     "scene": 281,
     "object": "bracket",
     "visible": 0.3,
-    "iou": 0.566,
+    "iou": 0.331,
     "ar": 0.0,
-    "cause": "search"
+    "cause": "segmentation"
    },
    {
     "scene": 281,
@@ -6100,7 +6092,7 @@
     "object": "block",
     "visible": 0.501,
     "iou": 1.0,
-    "ar": 0.2967
+    "ar": 1.0
    },
    {
     "scene": 289,
@@ -6233,7 +6225,7 @@
     "object": "block",
     "visible": 0.423,
     "iou": 0.81,
-    "ar": 0.1667
+    "ar": 1.0
    },
    {
     "scene": 294,
@@ -6267,8 +6259,8 @@
     "scene": 295,
     "object": "bracket",
     "visible": 1.0,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.997,
+    "ar": 1.0
    },
    {
     "scene": 296,
@@ -6445,7 +6437,7 @@
     "object": "bracket",
     "visible": 0.312,
     "iou": 0.476,
-    "ar": 0.0,
+    "ar": 0.0333,
     "cause": "segmentation"
    },
    {
@@ -6495,7 +6487,7 @@
     "object": "block",
     "visible": 0.986,
     "iou": 0.743,
-    "ar": 1.0
+    "ar": 0.13
    },
    {
     "scene": 7,
@@ -6537,7 +6529,7 @@
     "object": "pin",
     "visible": 0.336,
     "iou": 0.77,
-    "ar": 0.6567
+    "ar": 1.0
    },
    {
     "scene": 9,
@@ -6600,7 +6592,7 @@
     "object": "bracket",
     "visible": 0.753,
     "iou": 0.719,
-    "ar": 0.1667
+    "ar": 0.2
    },
    {
     "scene": 13,
@@ -6684,8 +6676,7 @@
     "object": "flange",
     "visible": 0.147,
     "iou": 0.484,
-    "ar": 0.0,
-    "cause": "segmentation"
+    "ar": 0.4233
    },
    {
     "scene": 17,
@@ -6713,21 +6704,21 @@
     "object": "flange",
     "visible": 1.0,
     "iou": 0.383,
-    "ar": 0.9267
+    "ar": 0.8633
    },
    {
     "scene": 19,
     "object": "bracket",
     "visible": 0.544,
     "iou": 0.484,
-    "ar": 0.4833
+    "ar": 0.8933
    },
    {
     "scene": 19,
     "object": "block",
     "visible": 0.807,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.75,
+    "ar": 1.0
    },
    {
     "scene": 19,
@@ -6860,7 +6851,7 @@
     "object": "block",
     "visible": 1.0,
     "iou": 0.605,
-    "ar": 1.0
+    "ar": 0.9567
    },
    {
     "scene": 26,
@@ -6916,14 +6907,14 @@
     "object": "flange",
     "visible": 0.976,
     "iou": 0.785,
-    "ar": 1.0
+    "ar": 0.9667
    },
    {
     "scene": 29,
     "object": "pin",
     "visible": 1.0,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.96,
+    "ar": 1.0
    },
    {
     "scene": 30,
@@ -6972,7 +6963,7 @@
     "object": "block",
     "visible": 1.0,
     "iou": 0.769,
-    "ar": 0.7667
+    "ar": 0.8967
    },
    {
     "scene": 31,
@@ -7133,7 +7124,7 @@
     "object": "flange",
     "visible": 0.387,
     "iou": 0.557,
-    "ar": 0.8333
+    "ar": 0.86
    },
    {
     "scene": 39,
@@ -7266,15 +7257,14 @@
     "object": "flange",
     "visible": 0.218,
     "iou": 0.274,
-    "ar": 0.0,
-    "cause": "segmentation"
+    "ar": 0.0
    },
    {
     "scene": 46,
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.833,
-    "ar": 0.63
+    "ar": 0.8667
    },
    {
     "scene": 46,
@@ -7316,7 +7306,7 @@
     "object": "bracket",
     "visible": 0.757,
     "iou": 0.639,
-    "ar": 0.1267
+    "ar": 1.0
    },
    {
     "scene": 48,
@@ -7400,7 +7390,7 @@
     "object": "flange",
     "visible": 0.516,
     "iou": 0.246,
-    "ar": 0.0
+    "ar": 0.9967
    },
    {
     "scene": 53,
@@ -7469,7 +7459,7 @@
     "scene": 56,
     "object": "pin",
     "visible": 1.0,
-    "iou": 0.841,
+    "iou": 0.0,
     "ar": 0.0
    },
    {
@@ -7491,7 +7481,7 @@
     "object": "block",
     "visible": 0.519,
     "iou": 0.603,
-    "ar": 0.1
+    "ar": 0.12
    },
    {
     "scene": 57,
@@ -7519,7 +7509,7 @@
     "object": "pin",
     "visible": 0.164,
     "iou": 0.922,
-    "ar": 0.9333
+    "ar": 0.9
    },
    {
     "scene": 58,
@@ -7547,14 +7537,14 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.253,
-    "ar": 0.02
+    "ar": 0.0
    },
    {
     "scene": 59,
     "object": "block",
     "visible": 1.0,
     "iou": 0.647,
-    "ar": 0.82
+    "ar": 1.0
    },
    {
     "scene": 59,
@@ -7617,7 +7607,7 @@
     "object": "bracket",
     "visible": 0.183,
     "iou": 0.526,
-    "ar": 0.0,
+    "ar": 0.0933,
     "cause": "search"
    },
    {
@@ -7625,7 +7615,7 @@
     "object": "bracket",
     "visible": 0.118,
     "iou": 0.5,
-    "ar": 0.0733,
+    "ar": 0.0,
     "cause": "search"
    },
    {
@@ -7654,7 +7644,7 @@
     "object": "bracket",
     "visible": 0.888,
     "iou": 0.765,
-    "ar": 0.6767
+    "ar": 1.0
    },
    {
     "scene": 64,
@@ -7675,7 +7665,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.615,
-    "ar": 0.0
+    "ar": 0.06
    },
    {
     "scene": 65,
@@ -7752,8 +7742,7 @@
     "object": "flange",
     "visible": 0.224,
     "iou": 0.774,
-    "ar": 0.0067,
-    "cause": "search"
+    "ar": 1.0
    },
    {
     "scene": 69,
@@ -7871,8 +7860,8 @@
     "scene": 75,
     "object": "pin",
     "visible": 1.0,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.836,
+    "ar": 1.0
    },
    {
     "scene": 75,
@@ -7893,7 +7882,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.714,
-    "ar": 0.6667
+    "ar": 1.0
    },
    {
     "scene": 76,
@@ -8138,8 +8127,8 @@
     "scene": 85,
     "object": "bracket",
     "visible": 1.0,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.763,
+    "ar": 1.0
    },
    {
     "scene": 86,
@@ -8181,7 +8170,7 @@
     "object": "block",
     "visible": 1.0,
     "iou": 0.867,
-    "ar": 0.93
+    "ar": 0.9967
    },
    {
     "scene": 88,
@@ -8377,7 +8366,7 @@
     "object": "block",
     "visible": 0.257,
     "iou": 0.77,
-    "ar": 0.46
+    "ar": 0.2233
    },
    {
     "scene": 99,
@@ -8412,7 +8401,7 @@
     "object": "flange",
     "visible": 0.411,
     "iou": 0.619,
-    "ar": 0.4933
+    "ar": 0.8
    },
    {
     "scene": 101,
@@ -8468,7 +8457,7 @@
     "object": "flange",
     "visible": 1.0,
     "iou": 0.577,
-    "ar": 0.83
+    "ar": 1.0
    },
    {
     "scene": 103,
@@ -8482,7 +8471,7 @@
     "object": "block",
     "visible": 0.485,
     "iou": 0.603,
-    "ar": 0.71
+    "ar": 0.9
    },
    {
     "scene": 104,
@@ -8517,7 +8506,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.535,
-    "ar": 0.4367
+    "ar": 0.7833
    },
    {
     "scene": 106,
@@ -8531,8 +8520,7 @@
     "object": "block",
     "visible": 0.36,
     "iou": 0.123,
-    "ar": 0.0,
-    "cause": "segmentation"
+    "ar": 0.0
    },
    {
     "scene": 106,
@@ -8545,9 +8533,8 @@
     "scene": 107,
     "object": "flange",
     "visible": 0.22,
-    "iou": 0.291,
-    "ar": 0.0,
-    "cause": "segmentation"
+    "iou": 0.268,
+    "ar": 0.9267
    },
    {
     "scene": 107,
@@ -8646,7 +8633,7 @@
     "object": "block",
     "visible": 0.723,
     "iou": 0.786,
-    "ar": 0.9533
+    "ar": 0.9333
    },
    {
     "scene": 111,
@@ -8681,7 +8668,7 @@
     "object": "block",
     "visible": 0.531,
     "iou": 0.473,
-    "ar": 0.7667
+    "ar": 0.0667
    },
    {
     "scene": 113,
@@ -8730,7 +8717,7 @@
     "object": "bracket",
     "visible": 0.928,
     "iou": 0.674,
-    "ar": 0.06
+    "ar": 0.17
    },
    {
     "scene": 115,
@@ -8771,8 +8758,8 @@
     "scene": 117,
     "object": "flange",
     "visible": 1.0,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.644,
+    "ar": 1.0
    },
    {
     "scene": 118,
@@ -8786,14 +8773,14 @@
     "object": "pin",
     "visible": 0.451,
     "iou": 0.858,
-    "ar": 1.0
+    "ar": 0.9667
    },
    {
     "scene": 118,
     "object": "block",
     "visible": 1.0,
     "iou": 0.886,
-    "ar": 1.0
+    "ar": 0.9667
    },
    {
     "scene": 119,
@@ -8835,7 +8822,7 @@
     "object": "flange",
     "visible": 0.801,
     "iou": 0.549,
-    "ar": 0.9667
+    "ar": 1.0
    },
    {
     "scene": 120,
@@ -8884,7 +8871,7 @@
     "object": "bracket",
     "visible": 0.545,
     "iou": 0.763,
-    "ar": 0.63
+    "ar": 0.2167
    },
    {
     "scene": 123,
@@ -8940,7 +8927,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.494,
-    "ar": 0.0467
+    "ar": 0.0933
    },
    {
     "scene": 126,
@@ -9031,7 +9018,7 @@
     "object": "flange",
     "visible": 0.573,
     "iou": 0.34,
-    "ar": 0.46
+    "ar": 0.0
    },
    {
     "scene": 130,
@@ -9066,8 +9053,7 @@
     "object": "flange",
     "visible": 0.279,
     "iou": 0.656,
-    "ar": 0.2333,
-    "cause": "search"
+    "ar": 0.9667
    },
    {
     "scene": 132,
@@ -9095,7 +9081,7 @@
     "object": "flange",
     "visible": 1.0,
     "iou": 0.787,
-    "ar": 0.9667
+    "ar": 1.0
    },
    {
     "scene": 134,
@@ -9144,8 +9130,7 @@
     "object": "flange",
     "visible": 0.337,
     "iou": 0.275,
-    "ar": 0.0,
-    "cause": "segmentation"
+    "ar": 0.0067
    },
    {
     "scene": 135,
@@ -9201,14 +9186,14 @@
     "object": "flange",
     "visible": 1.0,
     "iou": 0.943,
-    "ar": 0.9667
+    "ar": 1.0
    },
    {
     "scene": 138,
     "object": "pin",
     "visible": 0.336,
     "iou": 0.517,
-    "ar": 0.9967
+    "ar": 0.9667
    },
    {
     "scene": 139,
@@ -9243,7 +9228,7 @@
     "object": "flange",
     "visible": 0.446,
     "iou": 0.594,
-    "ar": 0.9267
+    "ar": 1.0
    },
    {
     "scene": 141,
@@ -9257,7 +9242,7 @@
     "object": "bracket",
     "visible": 0.674,
     "iou": 0.599,
-    "ar": 0.8233
+    "ar": 0.83
    },
    {
     "scene": 141,
@@ -9292,7 +9277,7 @@
     "object": "bracket",
     "visible": 0.589,
     "iou": 0.578,
-    "ar": 0.1033
+    "ar": 1.0
    },
    {
     "scene": 143,
@@ -9362,7 +9347,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.791,
-    "ar": 0.11
+    "ar": 0.9967
    },
    {
     "scene": 147,
@@ -9383,7 +9368,7 @@
     "object": "bracket",
     "visible": 0.526,
     "iou": 0.808,
-    "ar": 0.0467
+    "ar": 1.0
    },
    {
     "scene": 148,
@@ -9397,7 +9382,8 @@
     "object": "block",
     "visible": 0.378,
     "iou": 0.636,
-    "ar": 0.6467
+    "ar": 0.11,
+    "cause": "search"
    },
    {
     "scene": 148,
@@ -9424,8 +9410,8 @@
     "scene": 149,
     "object": "block",
     "visible": 1.0,
-    "iou": 0.179,
-    "ar": 0.0
+    "iou": 0.117,
+    "ar": 0.0067
    },
    {
     "scene": 149,
@@ -9445,8 +9431,8 @@
     "scene": 150,
     "object": "flange",
     "visible": 1.0,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.899,
+    "ar": 1.0
    },
    {
     "scene": 150,
@@ -9495,14 +9481,14 @@
     "object": "flange",
     "visible": 0.64,
     "iou": 0.828,
-    "ar": 1.0
+    "ar": 0.9667
    },
    {
     "scene": 152,
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.617,
-    "ar": 0.0333
+    "ar": 0.1
    },
    {
     "scene": 152,
@@ -9515,8 +9501,8 @@
     "scene": 152,
     "object": "pin",
     "visible": 1.0,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.842,
+    "ar": 1.0
    },
    {
     "scene": 153,
@@ -9656,7 +9642,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.721,
-    "ar": 0.89
+    "ar": 1.0
    },
    {
     "scene": 159,
@@ -9761,7 +9747,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.789,
-    "ar": 0.8533
+    "ar": 0.9267
    },
    {
     "scene": 165,
@@ -9943,7 +9929,7 @@
     "object": "bracket",
     "visible": 0.71,
     "iou": 0.799,
-    "ar": 0.8967
+    "ar": 1.0
    },
    {
     "scene": 173,
@@ -9984,8 +9970,8 @@
     "scene": 175,
     "object": "bracket",
     "visible": 1.0,
-    "iou": 0.095,
-    "ar": 0.05
+    "iou": 0.06,
+    "ar": 0.0
    },
    {
     "scene": 176,
@@ -10097,7 +10083,7 @@
     "object": "bracket",
     "visible": 0.872,
     "iou": 0.635,
-    "ar": 0.7533
+    "ar": 0.1233
    },
    {
     "scene": 181,
@@ -10125,8 +10111,7 @@
     "object": "flange",
     "visible": 0.444,
     "iou": 0.28,
-    "ar": 0.2667,
-    "cause": "segmentation"
+    "ar": 0.6933
    },
    {
     "scene": 182,
@@ -10196,7 +10181,7 @@
     "object": "flange",
     "visible": 0.691,
     "iou": 0.771,
-    "ar": 0.7333
+    "ar": 0.9
    },
    {
     "scene": 186,
@@ -10224,7 +10209,7 @@
     "object": "flange",
     "visible": 0.298,
     "iou": 0.581,
-    "ar": 0.9
+    "ar": 0.2
    },
    {
     "scene": 187,
@@ -10245,7 +10230,7 @@
     "object": "flange",
     "visible": 1.0,
     "iou": 0.752,
-    "ar": 1.0
+    "ar": 0.9667
    },
    {
     "scene": 188,
@@ -10273,7 +10258,7 @@
     "object": "flange",
     "visible": 0.738,
     "iou": 0.807,
-    "ar": 0.8667
+    "ar": 1.0
    },
    {
     "scene": 190,
@@ -10385,7 +10370,7 @@
     "object": "pin",
     "visible": 0.518,
     "iou": 0.917,
-    "ar": 0.73
+    "ar": 1.0
    },
    {
     "scene": 194,
@@ -10504,7 +10489,7 @@
     "object": "block",
     "visible": 0.589,
     "iou": 0.675,
-    "ar": 0.9633
+    "ar": 0.96
    },
    {
     "scene": 200,
@@ -10525,7 +10510,7 @@
     "object": "bracket",
     "visible": 0.464,
     "iou": 0.792,
-    "ar": 0.1333,
+    "ar": 0.43,
     "cause": "search"
    },
    {
@@ -10568,7 +10553,7 @@
     "object": "bracket",
     "visible": 0.84,
     "iou": 0.76,
-    "ar": 0.0533
+    "ar": 0.8667
    },
    {
     "scene": 203,
@@ -10652,7 +10637,8 @@
     "object": "block",
     "visible": 0.304,
     "iou": 0.725,
-    "ar": 0.5633
+    "ar": 0.1467,
+    "cause": "search"
    },
    {
     "scene": 207,
@@ -10666,7 +10652,7 @@
     "object": "bracket",
     "visible": 0.643,
     "iou": 0.577,
-    "ar": 0.02
+    "ar": 1.0
    },
    {
     "scene": 208,
@@ -10687,7 +10673,7 @@
     "object": "bracket",
     "visible": 0.383,
     "iou": 0.426,
-    "ar": 0.4967,
+    "ar": 0.0633,
     "cause": "segmentation"
    },
    {
@@ -10695,7 +10681,7 @@
     "object": "flange",
     "visible": 0.67,
     "iou": 0.827,
-    "ar": 0.9333
+    "ar": 0.93
    },
    {
     "scene": 209,
@@ -10772,7 +10758,7 @@
     "object": "pin",
     "visible": 1.0,
     "iou": 1.0,
-    "ar": 1.0
+    "ar": 0.9667
    },
    {
     "scene": 212,
@@ -10947,14 +10933,14 @@
     "object": "block",
     "visible": 0.462,
     "iou": 0.552,
-    "ar": 0.9667
+    "ar": 0.8267
    },
    {
     "scene": 219,
     "object": "flange",
     "visible": 0.62,
     "iou": 0.78,
-    "ar": 1.0
+    "ar": 0.9333
    },
    {
     "scene": 220,
@@ -10981,9 +10967,8 @@
     "scene": 221,
     "object": "pin",
     "visible": 0.382,
-    "iou": 0.0,
-    "ar": 0.0,
-    "cause": "segmentation"
+    "iou": 0.688,
+    "ar": 0.9667
    },
    {
     "scene": 222,
@@ -11032,7 +11017,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.467,
-    "ar": 0.0
+    "ar": 0.7
    },
    {
     "scene": 225,
@@ -11110,14 +11095,14 @@
     "object": "block",
     "visible": 0.415,
     "iou": 0.408,
-    "ar": 0.7667
+    "ar": 0.0667
    },
    {
     "scene": 229,
     "object": "flange",
     "visible": 0.586,
-    "iou": 0.781,
-    "ar": 0.14
+    "iou": 0.054,
+    "ar": 0.0
    },
    {
     "scene": 229,
@@ -11201,7 +11186,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.837,
-    "ar": 1.0
+    "ar": 0.0867
    },
    {
     "scene": 233,
@@ -11229,7 +11214,7 @@
     "object": "block",
     "visible": 0.936,
     "iou": 0.608,
-    "ar": 0.1233
+    "ar": 0.6467
    },
    {
     "scene": 234,
@@ -11307,7 +11292,7 @@
     "object": "block",
     "visible": 1.0,
     "iou": 0.762,
-    "ar": 0.96
+    "ar": 0.9933
    },
    {
     "scene": 238,
@@ -11370,7 +11355,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.759,
-    "ar": 0.1333
+    "ar": 0.1633
    },
    {
     "scene": 240,
@@ -11419,14 +11404,14 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.716,
-    "ar": 0.08
+    "ar": 1.0
    },
    {
     "scene": 243,
     "object": "block",
     "visible": 0.94,
     "iou": 0.785,
-    "ar": 0.9967
+    "ar": 1.0
    },
    {
     "scene": 243,
@@ -11510,7 +11495,7 @@
     "object": "bracket",
     "visible": 0.447,
     "iou": 0.605,
-    "ar": 0.03,
+    "ar": 0.05,
     "cause": "search"
    },
    {
@@ -11567,7 +11552,7 @@
     "object": "bracket",
     "visible": 0.988,
     "iou": 0.679,
-    "ar": 0.0167
+    "ar": 0.1167
    },
    {
     "scene": 251,
@@ -11616,7 +11601,7 @@
     "object": "flange",
     "visible": 1.0,
     "iou": 0.876,
-    "ar": 0.9667
+    "ar": 0.9633
    },
    {
     "scene": 253,
@@ -11630,7 +11615,7 @@
     "object": "block",
     "visible": 0.757,
     "iou": 0.958,
-    "ar": 0.2
+    "ar": 0.9667
    },
    {
     "scene": 254,
@@ -11721,7 +11706,7 @@
     "object": "flange",
     "visible": 1.0,
     "iou": 0.639,
-    "ar": 0.9867
+    "ar": 0.96
    },
    {
     "scene": 258,
@@ -11742,7 +11727,7 @@
     "object": "flange",
     "visible": 0.443,
     "iou": 0.615,
-    "ar": 1.0
+    "ar": 0.2467
    },
    {
     "scene": 259,
@@ -11770,7 +11755,7 @@
     "object": "pin",
     "visible": 0.479,
     "iou": 0.79,
-    "ar": 0.9667
+    "ar": 0.9333
    },
    {
     "scene": 260,
@@ -11833,7 +11818,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.612,
-    "ar": 0.91
+    "ar": 1.0
    },
    {
     "scene": 263,
@@ -11889,7 +11874,7 @@
     "object": "block",
     "visible": 1.0,
     "iou": 0.798,
-    "ar": 0.8467
+    "ar": 1.0
    },
    {
     "scene": 266,
@@ -11910,14 +11895,14 @@
     "object": "flange",
     "visible": 1.0,
     "iou": 0.528,
-    "ar": 0.1267
+    "ar": 1.0
    },
    {
     "scene": 267,
     "object": "block",
     "visible": 0.721,
     "iou": 0.744,
-    "ar": 0.99
+    "ar": 0.9833
    },
    {
     "scene": 267,
@@ -12043,7 +12028,7 @@
     "object": "flange",
     "visible": 0.59,
     "iou": 0.627,
-    "ar": 0.06
+    "ar": 1.0
    },
    {
     "scene": 273,
@@ -12134,7 +12119,7 @@
     "object": "bracket",
     "visible": 0.779,
     "iou": 0.54,
-    "ar": 0.0533
+    "ar": 0.5967
    },
    {
     "scene": 277,
@@ -12176,7 +12161,7 @@
     "object": "bracket",
     "visible": 0.948,
     "iou": 0.655,
-    "ar": 0.8567
+    "ar": 0.9267
    },
    {
     "scene": 280,
@@ -12196,7 +12181,7 @@
     "scene": 281,
     "object": "bracket",
     "visible": 0.3,
-    "iou": 0.417,
+    "iou": 0.231,
     "ar": 0.0,
     "cause": "segmentation"
    },
@@ -12211,8 +12196,8 @@
     "scene": 281,
     "object": "pin",
     "visible": 0.956,
-    "iou": 0.0,
-    "ar": 0.0
+    "iou": 0.944,
+    "ar": 1.0
    },
    {
     "scene": 282,
@@ -12247,7 +12232,7 @@
     "object": "bracket",
     "visible": 0.918,
     "iou": 0.783,
-    "ar": 0.8667
+    "ar": 0.1967
    },
    {
     "scene": 283,
@@ -12303,7 +12288,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.568,
-    "ar": 0.0267
+    "ar": 0.86
    },
    {
     "scene": 286,
@@ -12324,7 +12309,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.737,
-    "ar": 1.0
+    "ar": 0.1333
    },
    {
     "scene": 287,
@@ -12359,7 +12344,7 @@
     "object": "block",
     "visible": 0.501,
     "iou": 0.769,
-    "ar": 0.2667
+    "ar": 0.93
    },
    {
     "scene": 289,
@@ -12387,7 +12372,7 @@
     "object": "flange",
     "visible": 0.741,
     "iou": 0.808,
-    "ar": 0.9
+    "ar": 0.86
    },
    {
     "scene": 290,
@@ -12456,9 +12441,8 @@
     "scene": 293,
     "object": "pin",
     "visible": 0.246,
-    "iou": 0.0,
-    "ar": 0.0,
-    "cause": "segmentation"
+    "iou": 0.643,
+    "ar": 1.0
    },
    {
     "scene": 293,
@@ -12493,7 +12477,7 @@
     "object": "block",
     "visible": 0.423,
     "iou": 0.476,
-    "ar": 0.1567
+    "ar": 0.96
    },
    {
     "scene": 294,
@@ -12549,7 +12533,7 @@
     "object": "bracket",
     "visible": 1.0,
     "iou": 0.75,
-    "ar": 1.0
+    "ar": 0.83
    },
    {
     "scene": 297,
@@ -12591,7 +12575,7 @@
     "object": "block",
     "visible": 0.865,
     "iou": 0.661,
-    "ar": 0.9
+    "ar": 0.7333
    },
    {
     "scene": 299,
@@ -12612,7 +12596,7 @@
     "object": "bracket",
     "visible": 0.847,
     "iou": 0.768,
-    "ar": 0.1667
+    "ar": 0.99
    }
   ]
  }

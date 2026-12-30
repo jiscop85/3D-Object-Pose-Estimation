@@ -8,6 +8,11 @@
     python -m posebench.diagnose masks      which pixels the network's masks take in -> results/mask_ablation.json
     python -m posebench.diagnose finish     point-to-plane ICP for the finalists of the search, for both methods that
                                             search -> results/finish_ablation.json
+    python -m posebench.diagnose offsets    more start translations for parts that look mostly hidden, for both methods
+                                            that search, on all 500 validation scenes -> results/offset_ablation.json
+    python -m posebench.diagnose pieces     where the pose from the largest piece of a mask is rejected, also the next
+                                            pieces, for both methods that search, on all 500 validation scenes
+                                            -> results/piece_ablation.json
     python -m posebench.diagnose hidden     both methods that search on parts less than half visible, on all 500
                                             validation scenes, with the cause of each miss -> results/hidden.json
 
@@ -114,17 +119,25 @@ def median(values):
     return float(np.median(values)) if values else None
 
 
-def as_it_was(job):
-    """The comparisons made before ``PLANE_FINISH`` existed run without it, so that their files can be reproduced."""
-    @wraps(job)
-    def run(*args, **kwargs):
-        from . import methods
-        keep, methods.PLANE_FINISH = methods.PLANE_FINISH, 0
-        try:
-            return job(*args, **kwargs)
-        finally:
-            methods.PLANE_FINISH = keep
-    return run
+def without(*names):
+    """The comparisons made before a setting existed run without it, so that their files can be reproduced."""
+    def wrap(job):
+        @wraps(job)
+        def run(*args, **kwargs):
+            from . import methods
+            keep = [getattr(methods, n) for n in names]
+            for n in names:
+                setattr(methods, n, 0)
+            try:
+                return job(*args, **kwargs)
+            finally:
+                for n, k in zip(names, keep):
+                    setattr(methods, n, k)
+        return run
+    return wrap
+
+
+as_it_was = without("PLANE_FINISH", "HIDDEN_OFFSETS", "OTHER_PIECES")
 
 
 @as_it_was
@@ -209,6 +222,7 @@ FINISH = (("coordinates-depth-search", 0), ("coordinates-depth-search", 200), ("
           ("coordinates-depth-search", 1000), ("colour-icp", 0), ("colour-icp", 200))
 
 
+@without("HIDDEN_OFFSETS", "OTHER_PIECES")
 def finish_ablation(count=100, settings=FINISH):
     """Both methods that use ``search``, with and without point-to-plane ICP on up to ``PLANE_FINISH`` observed
     points for its three finalists, on the validation split. This is where ``PLANE_FINISH`` was chosen."""
@@ -227,6 +241,35 @@ def finish_ablation(count=100, settings=FINISH):
             print(out[-1], flush=True)
     finally:
         methods.PLANE_FINISH = keep
+    return out
+
+
+OFFSETS = (("coordinates-depth-search", 0, 2.0), ("coordinates-depth-search", 4, 2.0),
+           ("coordinates-depth-search", 8, 2.0), ("coordinates-depth-search", 16, 2.0),
+           ("coordinates-depth-search", 8, 1.5), ("colour-icp", 0, 2.0), ("colour-icp", 8, 2.0))
+
+
+@without("OTHER_PIECES")
+def offset_ablation(count=500, settings=OFFSETS):
+    """Both methods that use ``search``, with and without more start translations for parts that look mostly hidden
+    (``HIDDEN_OFFSETS`` of them where the part would cover ``HIDDEN_RATIO`` times its mask), on all of the validation
+    split, because only 78 of its parts are less than half visible. This is where both settings were chosen."""
+    from . import methods
+    from .evaluate import evaluate
+    keep, out = (methods.HIDDEN_OFFSETS, methods.HIDDEN_RATIO), []
+    try:
+        for name, offsets, ratio in settings:
+            methods.HIDDEN_OFFSETS, methods.HIDDEN_RATIO = offsets, ratio
+            r = evaluate(METHODS[name](), "clean", count, split="val")
+            out.append({"method": name, "offsets": offsets, "ratio": ratio, "ar": round(r["ar"], 3),
+                        "add_10": round(r["add_10"], 3), "ap": round(r["ap"], 3),
+                        "by_object": {k: round(v["ar"], 3) for k, v in r["by_object"].items()},
+                        "by_visibility": {k: round(v["ar"], 3) for k, v in r["by_visibility"].items()},
+                        "instances": {k: v["instances"] for k, v in r["by_visibility"].items()},
+                        "median_ms": round(r["latency_ms"]["median"]), "p95_ms": round(r["latency_ms"]["p95"])})
+            print(out[-1], flush=True)
+    finally:
+        methods.HIDDEN_OFFSETS, methods.HIDDEN_RATIO = keep
     return out
 
 
@@ -291,6 +334,25 @@ def hidden_summary(runs, hidden=HIDDEN):
     return out
 
 
+def piece_ablation(count=500, others=(2, 0), names=("coordinates-depth-search", "colour-icp")):
+    """Both methods that search, trying only the largest piece of a mask or also up to ``others`` more where the first
+    pose is rejected (``OTHER_PIECES``), on all of the validation split. This is where the setting was chosen. The
+    difference (with minus without) is paired: the same instances, resampled by scene."""
+    from . import methods
+    keep, out = methods.OTHER_PIECES, {}
+    try:
+        for name in names:
+            runs = {}
+            for n in others:
+                methods.OTHER_PIECES = n
+                runs[f"{name}, {n} other pieces"] = instance_rows(METHODS[name](), count)
+                print(name, n, mean_ar(runs[f"{name}, {n} other pieces"]), flush=True)
+            out[name] = {"summary": hidden_summary(runs), "instances": runs}
+    finally:
+        methods.OTHER_PIECES = keep
+    return out
+
+
 def hidden_parts(count, split="val", names=("coordinates-depth-search", "colour-icp")):
     runs = {}
     for name in names:
@@ -302,9 +364,9 @@ def hidden_parts(count, split="val", names=("coordinates-depth-search", "colour-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("job", nargs="?", default="causes",
-                    choices=["causes", "ablation", "starts", "masks", "finish", "hidden"])
+                    choices=["causes", "ablation", "starts", "masks", "finish", "offsets", "pieces", "hidden"])
     ap.add_argument("--method", default="coordinates-depth-search", choices=list(METHODS))
-    ap.add_argument("--scenes", type=int, help="default: 100; for hidden, the whole split")
+    ap.add_argument("--scenes", type=int, help="default: 100; for offsets and hidden, the whole split")
     ap.add_argument("--split", choices=["val", "test"], default="val",
                     help="hidden only; test is for reporting a choice already made, never for making one")
     ap.add_argument("--out")
@@ -317,6 +379,18 @@ def main():
         print(json.dumps(data["summary"], indent=1))
         with open(out, "w") as f:
             json.dump(data, f, indent=1)
+            f.write("\n")
+        return
+    if a.job == "pieces":
+        count = a.scenes or SPLITS["val"][0]
+        with open(a.out or RESULTS / "piece_ablation.json", "w") as f:
+            json.dump({"split": "val", "scenes": count, "runs": piece_ablation(count)}, f, indent=1)
+            f.write("\n")
+        return
+    if a.job == "offsets":
+        count = a.scenes or SPLITS["val"][0]
+        with open(a.out or RESULTS / "offset_ablation.json", "w") as f:
+            json.dump({"split": "val", "scenes": count, "runs": offset_ablation(count)}, f, indent=1)
             f.write("\n")
         return
     a.scenes = a.scenes or 100
@@ -340,19 +414,23 @@ def main():
     from . import methods
     result = {"method": a.method, "split": "val", "scenes": a.scenes}
     cls, net = methods.CoordinatesDepthSearch, methods.Network
-    keep = methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown, methods.PLANE_FINISH
+    keep = (methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown, methods.PLANE_FINISH,
+            methods.HIDDEN_OFFSETS, methods.OTHER_PIECES)
     # the search as it was first, with the visible centre as start translation, with network starts, with the grown
-    # masks, and now also with point-to-plane ICP for the finalists
-    for label, setting in (("before", (False, 40, 0, None, False, 0)), ("centred", (True, 160, 0, None, False, 0)),
-                           ("starts", (True, 160, cls.guided, None, False, 0)), ("masks", (*keep[:5], 0)),
-                           ("after", keep)):
-        methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown, methods.PLANE_FINISH = setting
+    # masks, with point-to-plane ICP for the finalists, and now also with more start translations for hidden parts
+    for label, setting in (("before", (False, 40, 0, None, False, 0, 0)),
+                           ("centred", (True, 160, 0, None, False, 0, 0)),
+                           ("starts", (True, 160, cls.guided, None, False, 0, 0)), ("masks", (*keep[:5], 0, 0)),
+                           ("finish", (*keep[:6], 0)), ("after", keep)):
+        (methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown, methods.PLANE_FINISH,
+         methods.HIDDEN_OFFSETS) = setting
         rows = diagnose(METHODS[a.method](), a.scenes)
         result[label] = {"summary": summary(rows), "instances": rows}
         for name, s in result[label]["summary"].items():
             print(f"{label:7} {name:8} {s['misses']:3}/{s['instances']:3} missed  " +
                   "  ".join(f"{c} {n}" for c, n in s["causes"].items()), flush=True)
-    methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown, methods.PLANE_FINISH = keep
+    (methods.CENTRED_STARTS, cls.starts, cls.guided, net.foreground, net.grown, methods.PLANE_FINISH,
+     methods.HIDDEN_OFFSETS, methods.OTHER_PIECES) = keep
     write("diagnosis.json", result)
 
 

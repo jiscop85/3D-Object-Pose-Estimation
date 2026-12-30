@@ -42,6 +42,20 @@ def largest_part(mask):
     return labels == 1 + np.argmax(stats[1:, cv2.CC_STAT_AREA]) if n > 1 else mask
 
 
+def pieces(mask, count, least=MIN_PIXELS):
+    """The connected parts of a mask, largest first: the largest always (as ``largest_part``), then up to ``count``
+    more with at least ``least`` pixels."""
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
+    if n < 2:
+        return [mask]
+    order = 1 + np.argsort(-stats[1:, cv2.CC_STAT_AREA], kind="stable")
+    return [labels == order[0]] + [labels == j for j in order[1:count + 1] if stats[j, cv2.CC_STAT_AREA] >= least]
+
+
+OTHER_PIECES = 2                           # where the pose of the largest piece of a mask is rejected, also try the
+#                                            next largest pieces and keep the pose that explains the depth best; 0: none
+
+
 class Network:
     """Shared by the learned methods: segmentation, detection and object coordinates from one forward pass."""
     runtime = "torch"                        # or "onnx"
@@ -53,13 +67,25 @@ class Network:
         self.net = RUNTIMES[self.runtime]()
 
     def segments(self, rgb):
+        for found in self.candidates(rgb, 0):
+            yield found[0]
+
+    def candidates(self, rgb, others):
+        """For each object found, its mask from the largest piece of the strict mask and, for the methods that check
+        their pose, from up to ``others`` more pieces. A part partly hidden behind a distractor of similar colour is
+        often the smaller piece: the network also calls much of the distractor the part."""
         p, coordinates = self.net(rgb)
         strict = p.argmax(0)
         labels = object_labels(p, self.foreground)
         for k, mesh in enumerate(objects(), 1):
-            mask = grow(largest_part(strict == k), labels == k) if self.grown else largest_part(labels == k)
-            if mask.sum() >= MIN_PIXELS:
-                yield Estimate(k, float(p[k][mask].mean()), mask, box_of(mask)), mesh, coordinates[mask] * mesh.extent
+            masks = []
+            for seed in pieces(strict == k if self.grown else labels == k, others):
+                mask = grow(seed, labels == k) if self.grown else seed
+                if mask.sum() >= MIN_PIXELS and not any((mask <= m).all() for m in masks):
+                    masks.append(mask)
+            if masks:
+                yield [(Estimate(k, float(p[k][m].mean()), m, box_of(m)), mesh, coordinates[m] * mesh.extent)
+                       for m in masks]
 
 
 def object_labels(p, foreground=None):
@@ -134,23 +160,35 @@ class CoordinatesDepthSearch(Network):
 
     def __call__(self, rgb, depth):
         out, cloud = [], CAMERA.backproject(depth)
-        for e, mesh, points in self.segments(rgb):
-            read = depth[e.mask] > 0
-            observed = cloud[e.mask][read]
-            poses, first = [], ransac_rigid(points[read], observed, np.random.default_rng(0))
-            if first:
-                poses.append(refine(mesh, observed, *first[:2]))
-            scores = [depth_agreement(mesh, CAMERA, depth, e.mask, *p) for p in poses]
-            if read.sum() >= MIN_PIXELS and max(scores, default=0) < self.accept:
-                near = np.linalg.norm(observed - np.median(observed, 0), axis=1) < mesh.diameter
-                starts = guesses(points[read], observed, np.random.default_rng(0), self.guided, self.turned)
-                more = search(mesh, observed[near], depth, e.mask, starts + self.rotations[:self.starts - len(starts)])
-                poses.append(more[1:])
-                scores.append(more[0])
-            if poses:
-                e.rotation, e.translation = poses[int(np.argmax(scores))]
-            out.append(e)
+        for found in self.candidates(rgb, OTHER_PIECES):
+            best = None
+            for e, mesh, points in found:
+                score = self.pose(e, mesh, points, depth, cloud)
+                if best is None or score > best[0]:
+                    best = score, e
+                if score >= self.accept:
+                    break
+            out.append(best[1])
         return out
+
+    def pose(self, e, mesh, points, depth, cloud):
+        """Sets the pose of ``e`` and returns how well it explains the depth (-1: no pose)."""
+        read = depth[e.mask] > 0
+        observed = cloud[e.mask][read]
+        poses, first = [], ransac_rigid(points[read], observed, np.random.default_rng(0))
+        if first:
+            poses.append(refine(mesh, observed, *first[:2]))
+        scores = [depth_agreement(mesh, CAMERA, depth, e.mask, *p) for p in poses]
+        if read.sum() >= MIN_PIXELS and max(scores, default=0) < self.accept:
+            near = np.linalg.norm(observed - np.median(observed, 0), axis=1) < mesh.diameter
+            starts = guesses(points[read], observed, np.random.default_rng(0), self.guided, self.turned)
+            more = search(mesh, observed[near], depth, e.mask, starts + self.rotations[:self.starts - len(starts)])
+            poses.append(more[1:])
+            scores.append(more[0])
+        if not poses:
+            return -1.0
+        e.rotation, e.translation = poses[int(np.argmax(scores))]
+        return max(scores)
 
 
 HALF_TURNS = [np.diag(v) for v in ([1.0, 1, 1], [1.0, -1, -1], [-1.0, 1, -1], [-1.0, -1, 1])]
@@ -190,8 +228,8 @@ def search(mesh, observed, depth, mask, rotations, finalists=3):
     points = observed[::max(1, len(observed) // 120)]
     centre = np.median(points, 0)
     centre = centre * (1 + .2 * mesh.diameter / np.linalg.norm(centre))                    # the surface is in front
-    tried = [icp(mesh, points, r, start_translation(mesh, r, centre, points) if CENTRED_STARTS else centre,
-                 iterations=12) for r in rotations]
+    tried = [icp(mesh, points, r, t, iterations=12) for r in rotations
+             for t in (start_translations(mesh, r, centre, points, mask) if CENTRED_STARTS else [centre])]
     tried.sort(key=lambda p: -depth_agreement(mesh, CAMERA, depth, mask, *p))
     finished = [icp(mesh, points, *p) for p in tried[:finalists]]
     if PLANE_FINISH:
@@ -202,17 +240,40 @@ def search(mesh, observed, depth, mask, rotations, finalists=3):
 
 CENTRED_STARTS = True                      # False: the old start, kept for the comparison in ``diagnose ablation``
 PLANE_FINISH = 200                         # observed points for the point-to-plane ICP of the finalists; 0: none
+HIDDEN_OFFSETS = 8                         # more start translations where the part looks mostly hidden; 0: none
+HIDDEN_RATIO = 1.5                         # ... that is, where it would cover this many times the pixels of its mask
 
 
 def start_translation(mesh, r, guess, observed):
     """Where to put the object for an ICP start with rotation r: so that the part of it the camera would see has its
     centre on the centre of the observed points. The origin of a part is not on its surface, and for a bent part like
     the bracket it is not even inside it, so placing the origin near the points starts ICP far from the truth."""
+    return start_translations(mesh, r, guess, observed)[0]
+
+
+def start_translations(mesh, r, guess, observed, mask=None, offsets=None, ratio=None):
+    """``start_translation`` first. Where the whole visible side of the part would cover ``ratio`` times the pixels of
+    its mask or more, the observed points are only a piece of it, and which piece the image does not say: the centre
+    of the piece is then also put on ``offsets`` points of the visible side, spread as far apart as possible."""
+    offsets = HIDDEN_OFFSETS if offsets is None else offsets
+    ratio = HIDDEN_RATIO if ratio is None else ratio
     d = render_depth(mesh, r, guess, CAMERA)
     if not (d > 0).any():
-        return guess
+        return [guess]
     seen = (CAMERA.backproject(d)[d > 0] - guess) @ r                   # the visible surface, in the object frame
-    return observed.mean(0) - r @ seen.mean(0)
+    out = [observed.mean(0) - r @ seen.mean(0)]
+    if offsets and mask is not None and (d > 0).sum() >= ratio * max(mask.sum(), 1):
+        out += [observed.mean(0) - r @ q for q in spread(seen, offsets)]
+    return out
+
+
+def spread(points, count):
+    """``count`` of the points, each as far as possible from those chosen before (farthest point sampling)."""
+    chosen, distance = [0], np.linalg.norm(points - points[0], axis=1)
+    for _ in range(min(count, len(points)) - 1):
+        chosen.append(int(distance.argmax()))
+        distance = np.minimum(distance, np.linalg.norm(points - points[chosen[-1]], axis=1))
+    return points[chosen]
 
 
 def refine(mesh, observed, r, t, limit=400):
@@ -239,10 +300,17 @@ class ColourICP:
         labels = np.where((distance.min(-1) < .06) & (depth < .9), distance.argmin(-1) + 1, 0)
         out, cloud = [], CAMERA.backproject(depth)
         for k, mesh in enumerate(objects(), 1):
-            mask = largest_part(cv2.morphologyEx((labels == k).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3))) > 0)
-            read = mask & (depth > 0)
-            if read.sum() < MIN_PIXELS:
-                continue
-            score, r, t = search(mesh, cloud[read], depth, mask, self.rotations)
-            out.append(Estimate(k, score, mask, box_of(mask), r, t))
+            best = None
+            opened = cv2.morphologyEx((labels == k).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3))) > 0
+            for mask in pieces(opened, OTHER_PIECES):                # the same rule as above, for a fair comparison
+                read = mask & (depth > 0)
+                if read.sum() < MIN_PIXELS:
+                    continue
+                score, r, t = search(mesh, cloud[read], depth, mask, self.rotations)
+                if best is None or score > best.score:
+                    best = Estimate(k, score, mask, box_of(mask), r, t)
+                if score >= CoordinatesDepthSearch.accept:
+                    break
+            if best is not None:
+                out.append(best)
         return out
