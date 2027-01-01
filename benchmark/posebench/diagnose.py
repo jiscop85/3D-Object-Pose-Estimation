@@ -15,6 +15,10 @@
                                             -> results/piece_ablation.json
     python -m posebench.diagnose hidden     both methods that search on parts less than half visible, on all 500
                                             validation scenes, with the cause of each miss -> results/hidden.json
+    python -m posebench.diagnose training --weights A.npz B.npz ...
+                                            networks trained in other ways (``train --hidden-weight``), compared on
+                                            all 500 validation scenes: their masks, and coordinates-depth-search
+                                            with each -> results/training_ablation.json
 
 A miss is an instance whose estimated pose is 10 % of the object diameter or more away from the truth (ADD, or ADD-S
 for symmetric objects). The estimate and the true pose are both rendered and compared with the depth image, first with
@@ -361,14 +365,64 @@ def hidden_parts(count, split="val", names=("coordinates-depth-search", "colour-
     return {"split": split, "scenes": count, "summary": hidden_summary(runs), "instances": runs}
 
 
+def network_masks(net, count, split="val", hidden=HIDDEN):
+    """What a network alone makes of each part: the share of its pixels given to it, by the strict labels (most
+    likely class) and by the looser ones the methods grow into (``Network.foreground``), and the IoU of the strict
+    labels with the true labels over the pixels of the whole split, averaged over the objects."""
+    from .methods import Network, object_labels
+    rows, inter_union = [], np.zeros((len(objects()), 2))
+    for i in range(count):
+        s = load(split, i)
+        p, _ = net(s.rgb)
+        strict, loose = p.argmax(0), object_labels(p, Network.foreground)
+        for k in range(1, len(objects()) + 1):
+            inter_union[k - 1] += ((strict == k) & (s.labels == k)).sum(), ((strict == k) | (s.labels == k)).sum()
+        for g in s.instances:
+            truth = s.labels == g.object_id
+            rows.append({"scene": i, "object": objects()[g.object_id - 1].name, "visible": round(g.visible, 3),
+                         "strict": round(float((strict[truth] == g.object_id).mean()), 3),
+                         "loose": round(float((loose[truth] == g.object_id).mean()), 3)})
+    mine = [r for r in rows if r["visible"] < hidden]
+    return {"miou": round(float(np.mean(inter_union[:, 0] / inter_union[:, 1])), 4),
+            "hidden": len(mine),
+            "hidden_mostly_background": {m.name: sum(r["loose"] < .5 for r in mine if r["object"] == m.name)
+                                         for m in objects()},
+            "hidden_pixels_found": {f: round(float(np.mean([r[f] for r in mine])), 3) for f in ("strict", "loose")},
+            "instances": rows}
+
+
+def training_ablation(weights, count=500, name="coordinates-depth-search"):
+    """Networks trained differently, each in the method that checks its own pose, on all of the validation split.
+    The first network is the reference of the paired differences in ``hidden_summary``."""
+    from .runtime import Torch
+    if len(set(map(str, weights))) < len(weights):
+        raise ValueError("each network once")
+    masks, runs = {}, {}
+    for path in weights:
+        net = Torch(path)
+        masks[str(path)] = network_masks(net, count)
+        method = METHODS[name]()
+        method.net = net
+        runs[str(path)] = instance_rows(method, count)
+        print(path, masks[str(path)]["hidden_mostly_background"], mean_ar(runs[str(path)]), flush=True)
+    out = {"split": "val", "scenes": count, "method": name, "masks": masks}
+    for path in weights[1:]:                                    # each against the first, in pairs
+        pair = {weights[0]: runs[str(weights[0])], path: runs[str(path)]}
+        out.setdefault("pairs", {})[f"{path} against {weights[0]}"] = hidden_summary(pair)
+    out["instances"] = runs
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("job", nargs="?", default="causes",
-                    choices=["causes", "ablation", "starts", "masks", "finish", "offsets", "pieces", "hidden"])
+                    choices=["causes", "ablation", "starts", "masks", "finish", "offsets", "pieces", "hidden",
+                             "training"])
     ap.add_argument("--method", default="coordinates-depth-search", choices=list(METHODS))
     ap.add_argument("--scenes", type=int, help="default: 100; for offsets and hidden, the whole split")
     ap.add_argument("--split", choices=["val", "test"], default="val",
                     help="hidden only; test is for reporting a choice already made, never for making one")
+    ap.add_argument("--weights", nargs="+", help="training only: the networks to compare, the reference first")
     ap.add_argument("--out")
     a = ap.parse_args()
     from .dataset import SPLITS
@@ -378,6 +432,12 @@ def main():
         data = hidden_parts(a.scenes or SPLITS[a.split][0], a.split)
         print(json.dumps(data["summary"], indent=1))
         with open(out, "w") as f:
+            json.dump(data, f, indent=1)
+            f.write("\n")
+        return
+    if a.job == "training":
+        data = training_ablation(a.weights, a.scenes or SPLITS["val"][0])
+        with open(a.out or RESULTS / "training_ablation.json", "w") as f:
             json.dump(data, f, indent=1)
             f.write("\n")
         return
