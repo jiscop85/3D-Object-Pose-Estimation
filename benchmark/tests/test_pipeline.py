@@ -191,6 +191,24 @@ def test_symmetric_loss_is_zero_for_any_equivalent_pose():
     assert coordinate_loss(prediction, target, labels, symmetry_tensors()) < 1e-5
 
 
+def test_hidden_parts_weigh_more_in_the_segmentation_loss():
+    torch = pytest.importorskip("torch")
+    from posebench.train import hidden_pixels, segmentation_loss
+    s = next(s for s in map(lambda i: data.load("train", i), range(50)) if any(g.visible < .5 for g in s.instances))
+    hidden = hidden_pixels(s)
+    expected = np.isin(s.labels, [g.object_id for g in s.instances if g.visible < .5])
+    assert hidden.any() and (hidden == expected).all() and (s.labels[hidden] > 0).all()
+    labels = torch.tensor(s.labels[None]).long()
+    scores = torch.zeros(1, len(objects()) + 1, *s.labels.shape)
+    scores[0, 0] = 5.0                                        # everything called background, as for the missed pins
+    h = torch.tensor(hidden[None]).float()
+    plain = torch.nn.functional.cross_entropy(scores, labels)
+    assert segmentation_loss(scores, labels, h, 1.0) == plain
+    assert torch.isclose(segmentation_loss(scores, labels, torch.zeros_like(h), 4.0), plain)
+    each = torch.nn.functional.cross_entropy(scores, labels, reduction="none")
+    assert torch.isclose(segmentation_loss(scores, labels, h, 4.0), plain + 3 * (each * h).mean())
+
+
 def test_depth_conditions_change_only_the_depth():
     s = data.load("val", 0)
     for c in ("depth-noise", "depth-holes"):

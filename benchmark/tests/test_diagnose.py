@@ -251,3 +251,36 @@ def test_a_part_is_found_in_a_smaller_piece_of_its_mask(name, scene, object_id, 
     assert hit(name, scene, object_id)
     monkeypatch.setattr(methods, "OTHER_PIECES", 0)
     assert not hit(name, scene, object_id)
+
+
+def test_network_masks_count_what_a_network_gives_each_part():
+    """A network that knows the labels finds every pixel; one that calls everything background finds none, and every
+    mostly hidden part counts as called background."""
+    def perfect(rgb):
+        s = next(s for s in scenes if (s.rgb == rgb).all())
+        return np.eye(len(objects()) + 1)[s.labels].transpose(2, 0, 1), None
+
+    def background(rgb):
+        p = np.zeros((len(objects()) + 1, *rgb.shape[:2]))
+        p[0] = 1
+        return p, None
+    scenes = [data.load("val", i) for i in range(12)]
+    good, bad = dg.network_masks(perfect, 12), dg.network_masks(background, 12)
+    assert good["hidden"] == bad["hidden"] == sum(g.visible < dg.HIDDEN for s in scenes for g in s.instances) > 0
+    assert good["miou"] == 1 and good["hidden_pixels_found"] == {"strict": 1, "loose": 1}
+    assert sum(good["hidden_mostly_background"].values()) == 0
+    assert bad["miou"] == 0 and sum(bad["hidden_mostly_background"].values()) == bad["hidden"]
+
+
+def test_each_network_is_compared_once():
+    with pytest.raises(ValueError):
+        dg.training_ablation(["a.npz", "a.npz"], 1)
+
+
+def test_training_pairs_give_each_network_minus_the_first():
+    rows = [{"scene": i, "object": "pin", "visible": v, "iou": 1.0, "ar": .5} for i, v in enumerate((.3, .6, .95, .99))]
+    better = [dict(r, ar=.7) for r in rows]
+    pairs = dg.training_pairs({"reference": rows, "better": better, "same": rows})
+    assert set(pairs) == {"better against reference", "same against reference"}
+    assert pairs["better against reference"]["difference"]["all"]["mean"] == pytest.approx(.2)
+    assert pairs["same against reference"]["difference"]["all"]["mean"] == 0

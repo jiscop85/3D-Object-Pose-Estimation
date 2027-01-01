@@ -185,7 +185,7 @@ Segmentation is now the larger cause. The clearest group is the pin, where the n
 
 The 17 segmentation misses of `coordinates-depth-search` above were looked at one by one, with the network's class probabilities and the true labels of the validation split (a one-off check, not part of the package). They fall into three groups:
 
-- **Most of the part is not in the mask (10).** For 6 hidden pins the network calls most of the part background (median background probability 0.48 to 0.91 on the missed pixels); no rule on these probabilities finds them, only better training could, and that is not tried here. For 4 more (2 blocks, 2 brackets) the mask covers a piece of the part and the rest is called background or another part.
+- **Most of the part is not in the mask (10).** For 6 hidden pins the network calls most of the part background (median background probability 0.48 to 0.91 on the missed pixels); no rule on these probabilities finds them, only better training could (tried [below](#training-with-more-weight-on-mostly-hidden-parts-tried-not-adopted)). For 4 more (2 blocks, 2 brackets) the mask covers a piece of the part and the rest is called background or another part.
 - **The mask is the wrong piece (3).** The strict mask of the part has several separate pieces, and the largest is not the part at all but a distractor box of a similar colour: in scene 316 of `val` a piece of 1,029 pixels on a box 28 cm in front of the pin, against 128 pixels on the pin itself. The method takes only the largest piece, so it posed the box.
 - **The mask is too large (4).** It covers the part, but also about as many pixels that do not belong to it.
 
@@ -221,6 +221,30 @@ The network method rose in all six conditions. The classical method fell under c
 On mostly hidden parts the network method and the classical one are still equal within chance, on the test split (paired difference 0.031, −0.119 to 0.192) and on the validation split (0.089, −0.025 to 0.204). Of the 78 mostly hidden parts of the validation split, the network method now misses 25 (14 segmentation, 10 search, 1 ambiguous view), the classical one 31 (24 segmentation, 7 search).
 
 On the first 100 validation scenes the two blocks that were missed are now found, both segmentation misses before; the 5 missed brackets did not change ([`results/diagnosis.json`](results/diagnosis.json), stage `after`).
+
+### Training with more weight on mostly hidden parts (tried, not adopted)
+
+The network calls most of several mostly hidden pins background, and no rule on its probabilities finds them (see above). These pixels are few in the training loss: about one training scene in five has a part less than half visible. `python -m posebench.train --hidden-weight 4` counts the pixels of such parts 4 times in the segmentation loss; with weight 1 the loss is the one the published network was trained with, and a test checks both. Only one weight was tried, chosen before any run.
+
+A single training run of each setting would not tell the weight apart from the chance of training, so the published recipe was trained again on the same machine, same seed and same number of steps, as the reference. Each training took about 65 to 75 minutes on two cores. The three networks were compared on all 500 validation scenes, alone and inside `coordinates-depth-search` ([`results/training_ablation.json`](results/training_ablation.json), `python -m posebench.diagnose training --weights A.npz B.npz ...`; the rows of the published network are exactly those of [`results/hidden.json`](results/hidden.json)). The two new networks are not in the repository; training again on another machine gives a somewhat different network. "Called background" counts mostly hidden parts where less than half of the pixels get the part's label, even with the looser labels the masks grow into.
+
+| | published | weight 1, trained again | weight 4 |
+| --- | --- | --- | --- |
+| **network alone** | | | |
+| mostly hidden parts called background (of 78) | 12 (8 pins) | 10 (5 pins) | 3 (3 pins) |
+| share of their pixels given to the part, strict labels | 0.615 | 0.623 | 0.738 |
+| IoU of the strict labels, all parts | 0.896 | 0.896 | 0.895 |
+| **`coordinates-depth-search`** | | | |
+| AR, all 1,489 parts | 0.939 | 0.935 | 0.938 |
+| paired difference to weight 1 (95 % interval) | +0.004 (−0.003 to 0.012) | | +0.003 (−0.006 to 0.011) |
+| less than half visible (78) | 0.600 | 0.594 | 0.631 |
+| paired difference to weight 1 (95 % interval) | +0.007 (−0.079 to 0.090) | | +0.037 (−0.042 to 0.115) |
+| 50 % to 90 % visible (151) | 0.856 | 0.876 | 0.856 |
+| hidden pins (16) | 0.547 | 0.628 | 0.671 |
+| segmentation misses of hidden parts | 14 | 16 | 14 |
+| parts that changed against weight 1: better / worse | 302 / 293 | | 301 / 264 |
+
+The weight does what it was meant to do in the network: 3 instead of 10 mostly hidden parts are called background, and 74 % instead of 62 % of their pixels get the right label, at almost no cost in IoU. But the poses gain little. On the hidden parts the average recall rose by 0.037 with an interval that includes zero, and on all parts by 0.003, also within chance; two segmentation misses fewer. The difference between the published network and the same recipe trained again is as large (0.004 on all parts, 8 against 5 pins called background, 0.547 against 0.628 on hidden pins), so one run of each setting cannot separate the weight from the chance of training. The published network therefore stays; adopting another network would also mean running all methods and conditions again. What would settle it is several training seeds of each setting, about an hour each.
 
 ![Average recall under six conditions](figures/conditions.png)
 
@@ -278,6 +302,7 @@ python -m pytest -q
 python -m posebench.evaluate check       # 60 scenes against the published scores, about twelve minutes
 python -m posebench.evaluate run         # everything, about six to seven hours on one core
 python -m posebench.train                # optional: train the network again, about one hour on two cores
+python -m posebench.train --hidden-weight 4 --out other.npz   # the variant compared below, not the published one
 python -m posebench.report               # tables, figures, dashboard
 python -m posebench.diagnose             # why poses are missed, on the validation split, about one minute
 ```
