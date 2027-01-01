@@ -393,7 +393,7 @@ def network_masks(net, count, split="val", hidden=HIDDEN):
 
 def training_ablation(weights, count=500, name="coordinates-depth-search"):
     """Networks trained differently, each in the method that checks its own pose, on all of the validation split.
-    The first network is the reference of the paired differences in ``hidden_summary``."""
+    The first network is the reference of the paired differences (``training_pairs``)."""
     from .runtime import Torch
     if len(set(map(str, weights))) < len(weights):
         raise ValueError("each network once")
@@ -405,12 +405,14 @@ def training_ablation(weights, count=500, name="coordinates-depth-search"):
         method.net = net
         runs[str(path)] = instance_rows(method, count)
         print(path, masks[str(path)]["hidden_mostly_background"], mean_ar(runs[str(path)]), flush=True)
-    out = {"split": "val", "scenes": count, "method": name, "masks": masks}
-    for path in weights[1:]:                                    # each against the first, in pairs
-        pair = {weights[0]: runs[str(weights[0])], path: runs[str(path)]}
-        out.setdefault("pairs", {})[f"{path} against {weights[0]}"] = hidden_summary(pair)
-    out["instances"] = runs
-    return out
+    return {"split": "val", "scenes": count, "method": name, "masks": masks, "pairs": training_pairs(runs),
+            "instances": runs}
+
+
+def training_pairs(runs):
+    """Each network against the first one; ``difference`` is that network minus the first, on the same instances."""
+    (first, reference), *others = runs.items()
+    return {f"{name} against {first}": hidden_summary({name: rows, first: reference}) for name, rows in others}
 
 
 def main():

@@ -275,3 +275,12 @@ def test_network_masks_count_what_a_network_gives_each_part():
 def test_each_network_is_compared_once():
     with pytest.raises(ValueError):
         dg.training_ablation(["a.npz", "a.npz"], 1)
+
+
+def test_training_pairs_give_each_network_minus_the_first():
+    rows = [{"scene": i, "object": "pin", "visible": v, "iou": 1.0, "ar": .5} for i, v in enumerate((.3, .6, .95, .99))]
+    better = [dict(r, ar=.7) for r in rows]
+    pairs = dg.training_pairs({"reference": rows, "better": better, "same": rows})
+    assert set(pairs) == {"better against reference", "same against reference"}
+    assert pairs["better against reference"]["difference"]["all"]["mean"] == pytest.approx(.2)
+    assert pairs["same against reference"]["difference"]["all"]["mean"] == 0
