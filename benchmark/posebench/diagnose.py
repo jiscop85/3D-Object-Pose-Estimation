@@ -462,14 +462,16 @@ def seed_comparison(files, reference=1.0, other=4.0, hidden=HIDDEN):
         for k, f in bands.items():
             d, ci = paired_interval(a, b, f)
             per_seed[s].setdefault("difference", {})[k] = {"mean": round(d, 3), "interval": [round(x, 3) for x in ci]}
-    everything = [rows[other, s] for s in seeds], [rows[reference, s] for s in seeds]
+    everything, exact = ([rows[other, s] for s in seeds], [rows[reference, s] for s in seeds]), {}
     for k, f in bands.items():
-        d, ci = paired_interval(sum(everything[0], []), sum(everything[1], []), f)
-        pooled[k] = {"mean": round(d, 3), "interval": [round(x, 3) for x in ci]}
-    ahead = sum(per_seed[s]["difference"]["hidden"]["mean"] > 0 for s in seeds)
-    adopt = pooled["hidden"]["interval"][0] > 0 and 2 * ahead > len(seeds) and pooled["all"]["mean"] >= 0
+        exact[k] = paired_interval(sum(everything[0], []), sum(everything[1], []), f)
+        pooled[k] = {"mean": round(exact[k][0], 3), "interval": [round(x, 3) for x in exact[k][1]]}
+    ahead = sum(paired_interval(rows[other, s], rows[reference, s], bands["hidden"])[0] > 0 for s in seeds)
+    # the rule is applied to the unrounded values: a lower end of 0.0004 is above zero, though it is shown as 0.0
+    adopt = exact["hidden"][1][0] > 0 and 2 * ahead > len(seeds) and exact["all"][0] >= 0
     return {"weights": [reference, other], "seeds": seeds, "per_seed": {str(s): v for s, v in per_seed.items()},
-            "pooled": pooled, "other_ahead_on_hidden": ahead, "adopt": adopt}
+            "pooled": pooled, "other_ahead_on_hidden": ahead, "adopt": adopt,
+            "instances": {f"weight {w:g}, seed {s}": rows[w, s] for s in seeds for w in (reference, other)}}
 
 
 def main():

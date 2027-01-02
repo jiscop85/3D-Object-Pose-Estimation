@@ -324,6 +324,18 @@ def test_seed_comparison_adopts_only_a_gain_that_holds_over_seeds(tmp_path):
     assert out["pooled"]["hidden"]["interval"][0] > 0 and out["pooled"]["all"]["mean"] < 0 and not out["adopt"]
 
 
+def test_seed_comparison_decides_on_unrounded_values(tmp_path, monkeypatch):
+    real = dg.paired_interval
+
+    def barely(a, b, keep, repeats=2000):
+        d, ci = real(a, b, keep, repeats)
+        return d, [min(ci[0], 4e-4), ci[1]]
+    monkeypatch.setattr(dg, "paired_interval", barely)
+    first = seed_run(tmp_path, "a.json", {"hidden_weight_1.npz": .5, "hidden_weight_4.npz": .6})
+    out = dg.seed_comparison([first])
+    assert out["pooled"]["hidden"]["interval"][0] == 0 and out["adopt"]
+
+
 def test_seed_comparison_refuses_a_network_twice_and_seeds_without_a_pair(tmp_path):
     a = seed_run(tmp_path, "a.json", {"hidden_weight_1.npz": .5, "hidden_weight_4.npz": .6})
     with pytest.raises(ValueError):
