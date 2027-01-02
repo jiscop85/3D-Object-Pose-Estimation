@@ -284,3 +284,61 @@ def test_training_pairs_give_each_network_minus_the_first():
     assert set(pairs) == {"better against reference", "same against reference"}
     assert pairs["better against reference"]["difference"]["all"]["mean"] == pytest.approx(.2)
     assert pairs["same against reference"]["difference"]["all"]["mean"] == 0
+
+
+def test_network_setting_reads_weight_and_seed_from_the_name():
+    assert dg.network_setting("x/hidden_weight_4_seed_2.npz") == (4.0, 2)
+    assert dg.network_setting("hidden_weight_1.npz") == (1.0, 0)
+    assert dg.network_setting("results/coordinate_net.npz") is None
+
+
+def seed_run(tmp_path, name, weights, rest=.9):
+    """A fake output of a training job: each network scores the given recall on mostly hidden parts and ``rest``
+    elsewhere, on 8 scenes of two parts each."""
+    visible = (.3, .6, .4, .95)
+    data = {"instances": {}, "masks": {}}
+    for path, ar in weights.items():
+        data["instances"][path] = [{"scene": i // 2, "object": "pin", "visible": v, "iou": 1.0,
+                                    "ar": ar if v < dg.HIDDEN else rest} for i, v in enumerate(visible * 4)]
+        data["masks"][path] = {"hidden_mostly_background": {"pin": 1}, "hidden_pixels_found": {"strict": .7}}
+    (tmp_path / name).write_text(__import__("json").dumps(data))
+    return tmp_path / name
+
+
+def test_seed_comparison_adopts_only_a_gain_that_holds_over_seeds(tmp_path):
+    first = seed_run(tmp_path, "a.json", {"hidden_weight_1.npz": .5, "published.npz": 0,
+                                          "hidden_weight_4_seed_1.npz": .6, "hidden_weight_1_seed_1.npz": .5})
+    gain = seed_run(tmp_path, "b.json", {"hidden_weight_4.npz": .7})
+    out = dg.seed_comparison([first, gain])
+    assert out["seeds"] == [0, 1] and out["other_ahead_on_hidden"] == 2 and out["adopt"]
+    assert out["pooled"]["hidden"]["mean"] == pytest.approx(.15)
+    assert out["per_seed"]["0"]["difference"]["all"]["mean"] == pytest.approx(.2 / 2)
+    assert out["per_seed"]["1"]["ar"][4.0]["hidden"] == .6
+    # one seed loses as much as the other gains: no gain over seeds
+    out = dg.seed_comparison([first, seed_run(tmp_path, "c.json", {"hidden_weight_4.npz": .4})])
+    assert out["other_ahead_on_hidden"] == 1 and out["pooled"]["hidden"]["mean"] == 0 and not out["adopt"]
+    # a gain on hidden parts paid for with the other parts is not adopted either
+    worse = seed_run(tmp_path, "d.json", {"hidden_weight_4.npz": .7, "hidden_weight_4_seed_1.npz": .6}, rest=.7)
+    reference = seed_run(tmp_path, "e.json", {"hidden_weight_1.npz": .5, "hidden_weight_1_seed_1.npz": .5})
+    out = dg.seed_comparison([reference, worse])
+    assert out["pooled"]["hidden"]["interval"][0] > 0 and out["pooled"]["all"]["mean"] < 0 and not out["adopt"]
+
+
+def test_seed_comparison_decides_on_unrounded_values(tmp_path, monkeypatch):
+    real = dg.paired_interval
+
+    def barely(a, b, keep, repeats=2000):
+        d, ci = real(a, b, keep, repeats)
+        return d, [min(ci[0], 4e-4), ci[1]]
+    monkeypatch.setattr(dg, "paired_interval", barely)
+    first = seed_run(tmp_path, "a.json", {"hidden_weight_1.npz": .5, "hidden_weight_4.npz": .6})
+    out = dg.seed_comparison([first])
+    assert out["pooled"]["hidden"]["interval"][0] == 0 and out["adopt"]
+
+
+def test_seed_comparison_refuses_a_network_twice_and_seeds_without_a_pair(tmp_path):
+    a = seed_run(tmp_path, "a.json", {"hidden_weight_1.npz": .5, "hidden_weight_4.npz": .6})
+    with pytest.raises(ValueError):
+        dg.seed_comparison([a, a])
+    with pytest.raises(ValueError):
+        dg.seed_comparison([seed_run(tmp_path, "b.json", {"hidden_weight_1.npz": .5})])

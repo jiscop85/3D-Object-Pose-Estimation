@@ -19,6 +19,9 @@
                                             networks trained in other ways (``train --hidden-weight``), compared on
                                             all 500 validation scenes: their masks, and coordinates-depth-search
                                             with each -> results/training_ablation.json
+    python -m posebench.diagnose seeds --runs A.json B.json ...
+                                            two loss weights over several training seeds, from the outputs of
+                                            training jobs -> results/seed_ablation.json
 
 A miss is an instance whose estimated pose is 10 % of the object diameter or more away from the truth (ADD, or ADD-S
 for symmetric objects). The estimate and the true pose are both rendered and compared with the depth image, first with
@@ -34,9 +37,11 @@ Only the validation split is used, so nothing here is tuned on the test split.
 """
 import argparse
 import json
+import re
 from collections import Counter
 from dataclasses import replace
 from functools import wraps
+from pathlib import Path
 
 import numpy as np
 
@@ -415,16 +420,71 @@ def training_pairs(runs):
     return {f"{name} against {first}": hidden_summary({name: rows, first: reference}) for name, rows in others}
 
 
+def network_setting(path):
+    """(hidden weight, training seed) from a network's file name: ``hidden_weight_4_seed_2.npz`` -> (4.0, 2). A name
+    without a seed is seed 0, as the networks of the first training comparison were trained; other names -> None."""
+    m = re.fullmatch(r"hidden_weight_([0-9.]+)(?:_seed_(\d+))?\.npz", Path(path).name)
+    return (float(m[1]), int(m[2] or 0)) if m else None
+
+
+def seed_comparison(files, reference=1.0, other=4.0, hidden=HIDDEN):
+    """Two loss weights, each trained with several seeds, from the outputs of ``training`` jobs. For every seed the
+    paired difference (other weight minus reference weight, same seed, same instances), and over all seeds together
+    the mean of these differences with its interval from resampling whole scenes (the same scenes for every seed).
+    ``adopt`` applies the rule written down before the runs (README): the pooled difference on mostly hidden parts is
+    above zero with its whole interval, the other weight is ahead on them for most seeds, and the pooled difference
+    on all parts is not negative."""
+    rows, masks = {}, {}
+    for f in files:
+        data = json.loads(Path(f).read_text())
+        for path, r in data["instances"].items():
+            setting = network_setting(path)
+            if setting is None:
+                continue
+            if setting in rows:
+                raise ValueError(f"network {setting} is in more than one file")
+            rows[setting], masks[setting] = r, data["masks"][path]
+    seeds = sorted({s for w, s in rows if (reference, s) in rows and (other, s) in rows})
+    if not seeds:
+        raise ValueError("no seed with both weights")
+    bands = {"hidden": lambda r: r["visible"] < hidden, "all": lambda r: True}
+    per_seed, pooled = {}, {}
+    for s in seeds:
+        a, b = rows[other, s], rows[reference, s]
+        if [(x["scene"], x["object"]) for x in a] != [(x["scene"], x["object"]) for x in b]:
+            raise ValueError(f"seed {s}: the two networks were not run on the same instances")
+        per_seed[s] = {"ar": {w: {k: mean_ar([r for r in rows[w, s] if f(r)]) for k, f in bands.items()}
+                              for w in (reference, other)},
+                       "mostly_background": {w: sum(masks[w, s]["hidden_mostly_background"].values())
+                                             for w in (reference, other)},
+                       "hidden_pixels_found": {w: masks[w, s]["hidden_pixels_found"]["strict"]
+                                               for w in (reference, other)}}
+        for k, f in bands.items():
+            d, ci = paired_interval(a, b, f)
+            per_seed[s].setdefault("difference", {})[k] = {"mean": round(d, 3), "interval": [round(x, 3) for x in ci]}
+    everything, exact = ([rows[other, s] for s in seeds], [rows[reference, s] for s in seeds]), {}
+    for k, f in bands.items():
+        exact[k] = paired_interval(sum(everything[0], []), sum(everything[1], []), f)
+        pooled[k] = {"mean": round(exact[k][0], 3), "interval": [round(x, 3) for x in exact[k][1]]}
+    ahead = sum(paired_interval(rows[other, s], rows[reference, s], bands["hidden"])[0] > 0 for s in seeds)
+    # the rule is applied to the unrounded values: a lower end of 0.0004 is above zero, though it is shown as 0.0
+    adopt = exact["hidden"][1][0] > 0 and 2 * ahead > len(seeds) and exact["all"][0] >= 0
+    return {"weights": [reference, other], "seeds": seeds, "per_seed": {str(s): v for s, v in per_seed.items()},
+            "pooled": pooled, "other_ahead_on_hidden": ahead, "adopt": adopt,
+            "instances": {f"weight {w:g}, seed {s}": rows[w, s] for s in seeds for w in (reference, other)}}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("job", nargs="?", default="causes",
                     choices=["causes", "ablation", "starts", "masks", "finish", "offsets", "pieces", "hidden",
-                             "training"])
+                             "training", "seeds"])
     ap.add_argument("--method", default="coordinates-depth-search", choices=list(METHODS))
     ap.add_argument("--scenes", type=int, help="default: 100; for offsets and hidden, the whole split")
     ap.add_argument("--split", choices=["val", "test"], default="val",
                     help="hidden only; test is for reporting a choice already made, never for making one")
     ap.add_argument("--weights", nargs="+", help="training only: the networks to compare, the reference first")
+    ap.add_argument("--runs", nargs="+", help="seeds only: outputs of training jobs")
     ap.add_argument("--out")
     a = ap.parse_args()
     from .dataset import SPLITS
@@ -434,6 +494,13 @@ def main():
         data = hidden_parts(a.scenes or SPLITS[a.split][0], a.split)
         print(json.dumps(data["summary"], indent=1))
         with open(out, "w") as f:
+            json.dump(data, f, indent=1)
+            f.write("\n")
+        return
+    if a.job == "seeds":
+        data = seed_comparison(a.runs)
+        print(json.dumps({k: data[k] for k in ("pooled", "other_ahead_on_hidden", "adopt")}, indent=1))
+        with open(a.out or RESULTS / "seed_ablation.json", "w") as f:
             json.dump(data, f, indent=1)
             f.write("\n")
         return
