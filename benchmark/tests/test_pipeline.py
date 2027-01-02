@@ -293,3 +293,33 @@ def test_bop_toolkit_reads_our_files(tmp_path):
     found = [e for s in scenes for e in method(s.rgb, s.depth) if e.rotation is not None]
     assert len(rows) == len(found)
     assert np.allclose(rows[0]["R"], found[0].rotation) and np.allclose(rows[0]["t"][:, 0] / 1e3, found[0].translation)
+
+
+
+def test_the_kept_network_is_the_one_compared_over_seeds():
+    """``results/hidden_weight_4_seed_1.npz`` is the weight-4 network of seed 1 in ``results/seed_ablation.json``: it
+    gives the same rows there, and rows unlike those of the weight-1 network of the same seed, or the test could not
+    tell the two apart."""
+    from posebench import diagnose as dg
+    from posebench.runtime import Torch
+    from posebench.train import restore
+    path = RESULTS / "hidden_weight_4_seed_1.npz"
+    assert restore(path)[1]["hidden_weight"] == 4 and "hidden_weight" not in restore(RESULTS / "coordinate_net.npz")[1]
+    count = 4
+    rows = json.loads((RESULTS / "seed_ablation.json").read_text())["instances"]
+    kept, other = ([r for r in rows[k] if r["scene"] < count] for k in ("weight 4, seed 1", "weight 1, seed 1"))
+    method = METHODS["coordinates-depth-search"]()
+    method.net = Torch(path)
+    mine = dg.instance_rows(method, count)
+    assert [(r["scene"], r["object"]) for r in mine] == [(r["scene"], r["object"]) for r in kept]
+    assert max(abs(a["iou"] - b["iou"]) for a, b in zip(mine, kept)) <= .01
+    assert max(abs(a["iou"] - b["iou"]) for a, b in zip(mine, other)) > .01
+
+
+def test_plain_methods_run_each_network_once():
+    from posebench import diagnose as dg
+    with pytest.raises(ValueError):
+        dg.plain_methods(["a.npz", "a.npz"], 1)
+    out = dg.plain_methods([RESULTS / "coordinate_net.npz"], 2, names=("coordinates-depth",))
+    scores = out["networks"]["coordinate_net.npz"]["coordinates-depth"]
+    assert out["split"] == "val" and set(scores) == {"ap", "miou", "ar", "add_10"} and 0 < scores["ar"] <= 1

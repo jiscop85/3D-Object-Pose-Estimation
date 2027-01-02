@@ -19,6 +19,9 @@
                                             networks trained in other ways (``train --hidden-weight``), compared on
                                             all 500 validation scenes: their masks, and coordinates-depth-search
                                             with each -> results/training_ablation.json
+    python -m posebench.diagnose plain --weights A.npz B.npz ...
+                                            the methods without a search, with each network, on all 500
+                                            validation scenes -> results/plain_methods.json
     python -m posebench.diagnose seeds --runs A.json B.json ...
                                             two loss weights over several training seeds, from the outputs of
                                             training jobs -> results/seed_ablation.json
@@ -420,6 +423,30 @@ def training_pairs(runs):
     return {f"{name} against {first}": hidden_summary({name: rows, first: reference}) for name, rows in others}
 
 
+PLAIN = ("coordinates-pnp", "coordinates-depth", "coordinates-depth-icp")
+
+
+def plain_methods(weights, count=500, names=PLAIN):
+    """The methods that use the network without a search, with each network, on clean validation scenes: detection,
+    mask IoU and pose scores as in ``evaluate``. The search checks its own poses; these show the network itself."""
+    from functools import lru_cache
+
+    from .evaluate import evaluate
+    from .runtime import Torch
+    if len(set(map(str, weights))) < len(weights):
+        raise ValueError("each network once")
+    scenes, out = lru_cache(maxsize=None)(load), {}
+    for path in weights:
+        net = Torch(path)
+        for name in names:
+            method = METHODS[name]()
+            method.net = net
+            r = evaluate(method, "clean", count, split="val", scenes=scenes)
+            out.setdefault(Path(path).name, {})[name] = {k: round(r[k], 4) for k in ("ap", "miou", "ar", "add_10")}
+            print(Path(path).name, name, round(r["ar"], 3), flush=True)
+    return {"split": "val", "scenes": count, "networks": out}
+
+
 def network_setting(path):
     """(hidden weight, training seed) from a network's file name: ``hidden_weight_4_seed_2.npz`` -> (4.0, 2). A name
     without a seed is seed 0, as the networks of the first training comparison were trained; other names -> None."""
@@ -478,12 +505,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("job", nargs="?", default="causes",
                     choices=["causes", "ablation", "starts", "masks", "finish", "offsets", "pieces", "hidden",
-                             "training", "seeds"])
+                             "training", "seeds", "plain"])
     ap.add_argument("--method", default="coordinates-depth-search", choices=list(METHODS))
     ap.add_argument("--scenes", type=int, help="default: 100; for offsets and hidden, the whole split")
     ap.add_argument("--split", choices=["val", "test"], default="val",
                     help="hidden only; test is for reporting a choice already made, never for making one")
-    ap.add_argument("--weights", nargs="+", help="training only: the networks to compare, the reference first")
+    ap.add_argument("--weights", nargs="+", help="training and plain: the networks to compare, the reference first")
     ap.add_argument("--runs", nargs="+", help="seeds only: outputs of training jobs")
     ap.add_argument("--out")
     a = ap.parse_args()
@@ -495,6 +522,11 @@ def main():
         print(json.dumps(data["summary"], indent=1))
         with open(out, "w") as f:
             json.dump(data, f, indent=1)
+            f.write("\n")
+        return
+    if a.job == "plain":
+        with open(a.out or RESULTS / "plain_methods.json", "w") as f:
+            json.dump(plain_methods(a.weights, a.scenes or SPLITS["val"][0]), f, indent=1)
             f.write("\n")
         return
     if a.job == "seeds":
