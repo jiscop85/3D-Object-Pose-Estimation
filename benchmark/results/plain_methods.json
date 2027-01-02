@@ -1,0 +1,106 @@
+{
+ "split": "val",
+ "scenes": 500,
+ "networks": {
+  "coordinate_net.npz": {
+   "coordinates-pnp": {
+    "ap": 0.8607,
+    "miou": 0.9108,
+    "ar": 0.3312,
+    "add_10": 0.3613
+   },
+   "coordinates-depth": {
+    "ap": 0.8607,
+    "miou": 0.9108,
+    "ar": 0.5835,
+    "add_10": 0.6702
+   },
+   "coordinates-depth-icp": {
+    "ap": 0.8607,
+    "miou": 0.9108,
+    "ar": 0.7068,
+    "add_10": 0.7542
+   }
+  },
+  "hidden_weight_1_seed_1.npz": {
+   "coordinates-pnp": {
+    "ap": 0.8442,
+    "miou": 0.8983,
+    "ar": 0.3265,
+    "add_10": 0.3546
+   },
+   "coordinates-depth": {
+    "ap": 0.8442,
+    "miou": 0.8983,
+    "ar": 0.5805,
+    "add_10": 0.6823
+   },
+   "coordinates-depth-icp": {
+    "ap": 0.8442,
+    "miou": 0.8983,
+    "ar": 0.7019,
+    "add_10": 0.7529
+   }
+  },
+  "hidden_weight_4_seed_1.npz": {
+   "coordinates-pnp": {
+    "ap": 0.8554,
+    "miou": 0.899,
+    "ar": 0.3124,
+    "add_10": 0.3365
+   },
+   "coordinates-depth": {
+    "ap": 0.8554,
+    "miou": 0.899,
+    "ar": 0.5618,
+    "add_10": 0.6696
+   },
+   "coordinates-depth-icp": {
+    "ap": 0.8554,
+    "miou": 0.899,
+    "ar": 0.6941,
+    "add_10": 0.7381
+   }
+  },
+  "hidden_weight_1_seed_2.npz": {
+   "coordinates-pnp": {
+    "ap": 0.8638,
+    "miou": 0.9034,
+    "ar": 0.3379,
+    "add_10": 0.3741
+   },
+   "coordinates-depth": {
+    "ap": 0.8638,
+    "miou": 0.9034,
+    "ar": 0.588,
+    "add_10": 0.6844
+   },
+   "coordinates-depth-icp": {
+    "ap": 0.8638,
+    "miou": 0.9034,
+    "ar": 0.6998,
+    "add_10": 0.7482
+   }
+  },
+  "hidden_weight_4_seed_2.npz": {
+   "coordinates-pnp": {
+    "ap": 0.8663,
+    "miou": 0.9093,
+    "ar": 0.3347,
+    "add_10": 0.3573
+   },
+   "coordinates-depth": {
+    "ap": 0.8663,
+    "miou": 0.9093,
+    "ar": 0.5861,
+    "add_10": 0.6716
+   },
+   "coordinates-depth-icp": {
+    "ap": 0.8663,
+    "miou": 0.9093,
+    "ar": 0.6953,
+    "add_10": 0.7421
+   }
+  }
+ }
+}

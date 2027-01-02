@@ -185,7 +185,7 @@ Segmentation is now the larger cause. The clearest group is the pin, where the n
 
 The 17 segmentation misses of `coordinates-depth-search` above were looked at one by one, with the network's class probabilities and the true labels of the validation split (a one-off check, not part of the package). They fall into three groups:
 
-- **Most of the part is not in the mask (10).** For 6 hidden pins the network calls most of the part background (median background probability 0.48 to 0.91 on the missed pixels); no rule on these probabilities finds them, only better training could (tried [below](#training-with-more-weight-on-mostly-hidden-parts-adopted-after-three-seeds-not-yet-published)). For 4 more (2 blocks, 2 brackets) the mask covers a piece of the part and the rest is called background or another part.
+- **Most of the part is not in the mask (10).** For 6 hidden pins the network calls most of the part background (median background probability 0.48 to 0.91 on the missed pixels); no rule on these probabilities finds them, only better training could (tried [below](#training-with-more-weight-on-mostly-hidden-parts-helps-the-search-on-hidden-parts-costs-the-network-not-published)). For 4 more (2 blocks, 2 brackets) the mask covers a piece of the part and the rest is called background or another part.
 - **The mask is the wrong piece (3).** The strict mask of the part has several separate pieces, and the largest is not the part at all but a distractor box of a similar colour: in scene 316 of `val` a piece of 1,029 pixels on a box 28 cm in front of the pin, against 128 pixels on the pin itself. The method takes only the largest piece, so it posed the box.
 - **The mask is too large (4).** It covers the part, but also about as many pixels that do not belong to it.
 
@@ -222,7 +222,7 @@ On mostly hidden parts the network method and the classical one are still equal 
 
 On the first 100 validation scenes the two blocks that were missed are now found, both segmentation misses before; the 5 missed brackets did not change ([`results/diagnosis.json`](results/diagnosis.json), stage `after`).
 
-### Training with more weight on mostly hidden parts (adopted after three seeds, not yet published)
+### Training with more weight on mostly hidden parts (helps the search on hidden parts, costs the network; not published)
 
 The network calls most of several mostly hidden pins background, and no rule on its probabilities finds them (see above). These pixels are few in the training loss: about one training scene in five has a part less than half visible. `python -m posebench.train --hidden-weight 4` counts the pixels of such parts 4 times in the segmentation loss; with weight 1 the loss is the one the published network was trained with, and a test checks both. Only one weight was tried, chosen before any run.
 
@@ -268,7 +268,33 @@ Over the three seeds together the difference on mostly hidden parts is **+0.040 
 
 Said plainly: the lower end of the interval is only just above zero (0.0004; 0.0009 with 10,000 resamplings instead of 2,000), so the gain on hidden parts is small and near the edge of what 78 parts per seed can show. The gain on all parts is within chance; it is not a loss. The first version of `diagnose seeds` applied the rule to the rounded interval (0.000) and said "not adopted"; the rule was written for the interval itself, so the code now uses the unrounded values, and a test checks this.
 
-The plan names the weight-4 network of the seed closest to the pooled result. That is seed 0 (+0.037), but it was not kept; of the two that were, seed 1 (+0.026) is closer than seed 2 (+0.057). It is kept as [`results/hidden_weight_4_seed_1.npz`](results/hidden_weight_4_seed_1.npz) (0.7 MB, the size of the published network), so that the next step runs exactly the network compared here. Until all methods and conditions are run again with it on `test`, the published network and the published scores stay as they are.
+The plan names the weight-4 network of the seed closest to the pooled result. That is seed 0 (+0.037), but it was not kept; of the two that were, seed 1 (+0.026) is closer than seed 2 (+0.057). It is kept as [`results/hidden_weight_4_seed_1.npz`](results/hidden_weight_4_seed_1.npz) (0.7 MB, the size of the published network), so that the next step runs exactly the network compared here. The rule looked at `coordinates-depth-search` only. Running everything with this network showed what it had left out (below).
+
+#### Run on everything: not published
+
+With the seed-1 network of weight 4 in place of the published one, all four methods that use the network were run on all 300 test scenes under all six conditions, and both methods that search on the test instances (commands and all rows in [`results/publication_check.json`](results/publication_check.json); processor 2.30 GHz instead of 2.10 GHz for the published run). `colour-icp` does not use the network and was not run again: its 891 rows on the clean test split came out identical.
+
+| AR on `test`, clean | published | weight 4, seed 1 |
+| --- | --- | --- |
+| `coordinates-depth-search` | 0.940 | 0.938; paired −0.001 (−0.013 to 0.011) |
+| … less than half visible (46) | 0.582 | 0.621; paired +0.040 (−0.089 to 0.161) |
+| … 50 % to 90 % visible (92) | 0.897 | 0.866; paired −0.031 (−0.080 to 0.020) |
+| `coordinates-depth-icp` | 0.703 | 0.674 |
+| `coordinates-depth` | 0.577 | 0.549 |
+| `coordinates-pnp` | 0.325 | 0.292 |
+| detection AP / mask IoU of the network | 0.861 / 0.907 | 0.857 / 0.898 |
+
+Over all six conditions the search is ahead in two (colour noise +0.008, depth noise +0.009) and behind in four (by 0.001 to 0.013, most under blur); the three methods without a search are behind in all 18 cells, by 0.005 to 0.032.
+
+This loss of the plain methods was first seen here, on `test`. It was then checked on `val`, where the choice has to be made (`python -m posebench.diagnose plain --weights ...`, [`results/plain_methods.json`](results/plain_methods.json), all 500 scenes, clean):
+
+| AR on `val` | published | weight 1, seed 1 | weight 4, seed 1 | weight 1, seed 2 | weight 4, seed 2 |
+| --- | --- | --- | --- | --- | --- |
+| `coordinates-depth-icp` | 0.707 | 0.702 | 0.694 | 0.700 | 0.695 |
+| `coordinates-depth` | 0.583 | 0.581 | 0.562 | 0.588 | 0.586 |
+| `coordinates-pnp` | 0.331 | 0.327 | 0.312 | 0.338 | 0.335 |
+
+For both seeds weight 4 is behind weight 1 of the same seed in all three methods (by 0.008 to 0.019 for seed 1, 0.002 to 0.005 for seed 2). The weight moves the network's effort from the coordinates to the labels of hidden pixels; the search repairs poorer coordinates, the plain methods cannot. So the network was not replaced: on the headline method it changes nothing measurable on `test`, and it makes the three plain methods worse on both splits. This was decided with the owner after these runs. The published network and every published score stay as they were; the weight-4 network stays in [`results/hidden_weight_4_seed_1.npz`](results/hidden_weight_4_seed_1.npz), and a test checks that it gives the rows of `results/seed_ablation.json`. The lesson for the next comparison of networks: its rule has to name every method that uses the network, not only the best one.
 
 ![Average recall under six conditions](figures/conditions.png)
 
